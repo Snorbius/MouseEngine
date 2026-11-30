@@ -1,25 +1,20 @@
-﻿#include "BaseCamera.h"
+﻿#include "CameraComponent.h"
 
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/ext/matrix_transform.hpp>
 
-#include "InputManager.h"
-#include "MouseEngineContext.h"
+#include "TransformComponent.h"
+#include "../../MouseEngineContext.h"
 
-BaseCamera::BaseCamera()
+glm::mat4 CameraComponent::GetView() const
 {
-    SetProcessEnabled(false);
-    EngineContext->activeCamera = this;
-    EngineContext->Input->RegisterInputFunction(GLFW_KEY_F2, PRESSED, [this](float){orthographic = !orthographic;});
+    TransformComponent trans;
+    TryGetSiblingComponent<TransformComponent>(trans);
+    glm::vec3 pos2 = trans.GetPosition();
+    return glm::lookAt(pos2, pos2 + trans.GetForward(), glm::vec3(0, 1, 0));
 }
 
-glm::mat4 BaseCamera::GetView() const
-{
-    glm::vec3 pos2 = transform.GetPosition();
-    return glm::lookAt(pos2, pos2 + transform.GetForward(), glm::vec3(0, 1, 0));
-}
-
-glm::mat4 BaseCamera::GetProjection() const
+glm::mat4 CameraComponent::GetProjection() const
 {
     const float orthosize = 6;
     
@@ -53,17 +48,22 @@ glm::mat4 BaseCamera::GetProjection() const
     ));
 }
 
-void BaseCamera::SetIsOrthographic(bool value)
+void CameraComponent::SetIsOrthographic(bool value)
 {
     orthographic = value;
 }
 
-void BaseCamera::SetAspectRatio(float ratio)
+void CameraComponent::SetAspectRatio(float ratio)
 {
     aspectRatio = ratio;
 }
 
-void BaseCamera::MakeActive()
+void CameraComponent::MakeActive()
 {
-    EngineContext->activeCamera = this;
+    // EngineContext->activeCamera = this;
+}
+
+std::string CameraComponent::FetchSaveInfo()
+{
+    return "";
 }

@@ -25,5 +25,4 @@ void MeshComponent::Render(Shader* shader)
 void MeshComponent::SetMaterial(Material* newMaterial)
 {
     material = newMaterial;
-    MouseEngineContext::GetInstance()->Renderer->RegisterRenderable(this, material);
 }

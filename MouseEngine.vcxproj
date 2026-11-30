@@ -139,17 +139,18 @@
   <ItemGroup>
     <ClCompile Include="Engine\AssetManager.cpp" />
     <ClCompile Include="Engine\BaseMesh.cpp" />
-    <ClCompile Include="Engine\BaseCamera.cpp" />
     <ClCompile Include="Engine\BaseRenderer.cpp" />
-    <ClCompile Include="Engine\CameraBoom.cpp" />
     <ClCompile Include="Engine\Content\Components\MeshComponent.cpp" />
-    <ClCompile Include="Engine\ECS\Component.cpp" />
     <ClCompile Include="Engine\ECS\ComponentContainer.cpp" />
-    <ClCompile Include="Engine\ECS\ComponentSystem.cpp" />
-    <ClCompile Include="Engine\ECS\Components\Transform.cpp" />
-    <ClCompile Include="Engine\ECS\Entity.cpp" />
-    <ClCompile Include="Engine\FlyingPlayer.cpp" />
-    <ClCompile Include="Engine\FlyingPlayerWithCamera.cpp" />
+    <ClCompile Include="Engine\ECS\ComponentManager.cpp" />
+    <ClCompile Include="Engine\ECS\Components\CameraComponent.cpp" />
+    <ClCompile Include="Engine\ECS\Components\CameraMovementComponent.cpp" />
+    <ClCompile Include="Engine\ECS\Components\Component.cpp" />
+    <ClCompile Include="Engine\ECS\Components\NameComponent.cpp" />
+    <ClCompile Include="Engine\ECS\Components\NewMeshComponent.cpp" />
+    <ClCompile Include="Engine\ECS\Components\PlayerMomvementComponent.cpp" />
+    <ClCompile Include="Engine\ECS\Components\TransformComponent.cpp" />
+    <ClCompile Include="Engine\ECS\EntityManager.cpp" />
     <ClCompile Include="Engine\imgui-docking\backends\imgui_impl_glfw.cpp" />
     <ClCompile Include="Engine\imgui-docking\backends\imgui_impl_opengl3.cpp" />
     <ClCompile Include="Engine\imgui-docking\imgui.cpp" />
@@ -161,6 +162,7 @@
     <ClCompile Include="Engine\ImGuiWindows\EngineUI.cpp" />
     <ClCompile Include="Engine\ImGuiWindows\MaterialCreator.cpp" />
     <ClCompile Include="Engine\InputManager.cpp" />
+    <ClCompile Include="Engine\Interfaces\ISerializable.cpp" />
     <ClCompile Include="Engine\LogManager.cpp" />
     <ClCompile Include="Engine\MeshBuilder.cpp" />
     <ClCompile Include="Engine\MeshLoader.cpp" />
@@ -181,17 +183,18 @@
   <ItemGroup>
     <ClInclude Include="Engine\AssetManager.h" />
     <ClInclude Include="Engine\BaseMesh.h" />
-    <ClInclude Include="Engine\BaseCamera.h" />
     <ClInclude Include="Engine\BaseRenderer.h" />
-    <ClInclude Include="Engine\CameraBoom.h" />
     <ClInclude Include="Engine\Content\Components\MeshComponent.h" />
-    <ClInclude Include="Engine\ECS\Component.h" />
     <ClInclude Include="Engine\ECS\ComponentContainer.h" />
-    <ClInclude Include="Engine\ECS\ComponentSystem.h" />
-    <ClInclude Include="Engine\ECS\Components\Transform.h" />
-    <ClInclude Include="Engine\ECS\Entity.h" />
-    <ClInclude Include="Engine\FlyingPlayer.h" />
-    <ClInclude Include="Engine\FlyingPlayerWithCamera.h" />
+    <ClInclude Include="Engine\ECS\ComponentManager.h" />
+    <ClInclude Include="Engine\ECS\Components\CameraComponent.h" />
+    <ClInclude Include="Engine\ECS\Components\CameraMovementComponent.h" />
+    <ClInclude Include="Engine\ECS\Components\Component.h" />
+    <ClInclude Include="Engine\ECS\Components\NameComponent.h" />
+    <ClInclude Include="Engine\ECS\Components\NewMeshComponent.h" />
+    <ClInclude Include="Engine\ECS\Components\PlayerMovementComponent.h" />
+    <ClInclude Include="Engine\ECS\Components\TransformComponent.h" />
+    <ClInclude Include="Engine\ECS\EntityManager.h" />
     <ClInclude Include="Engine\imgui-docking\backends\imgui_impl_glfw.h" />
     <ClInclude Include="Engine\imgui-docking\backends\imgui_impl_opengl3.h" />
     <ClInclude Include="Engine\imgui-docking\backends\imgui_impl_opengl3_loader.h" />
@@ -205,6 +208,7 @@
     <ClInclude Include="Engine\ImGuiWindows\EngineUI.h" />
     <ClInclude Include="Engine\ImGuiWindows\MaterialCreator.h" />
     <ClInclude Include="Engine\InputManager.h" />
+    <ClInclude Include="Engine\Interfaces\ISerializable.h" />
     <ClInclude Include="Engine\LogManager.h" />
     <ClInclude Include="Engine\MeshBuilder.h" />
     <ClInclude Include="Engine\MeshLoader.h" />
@@ -237,9 +241,7 @@
     <Content Include="Engine\Content\Meshes\sphere.obj" />
     <Content Include="Engine\Content\Meshes\utah_teapot.obj" />
     <Content Include="Engine\Content\Meshes\utah_teapot_highres.obj" />
-    <Content Include="Engine\Content\Scenes\GroundScene.scene" />
-    <Content Include="Engine\Content\Scenes\TestScene.scene" />
-    <Content Include="Engine\Content\Scenes\TestScene2.scene" />
+    <Content Include="Engine\Content\Scenes\FlatPlane.scene" />
     <Content Include="Engine\Content\Shaders\basic_colored.frag" />
     <Content Include="Engine\Content\Shaders\basic_fragment.frag" />
     <Content Include="Engine\Content\Shaders\basic_vertex.vert" />
@@ -255,7 +257,6 @@
     <Content Include="Engine\imgui-docking\LICENSE.txt" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Engine\Interfaces\" />
     <Folder Include="Engine\Temporary\" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

@@ -6,22 +6,21 @@
 #include <variant>
 
 #include "AssetManager.h"
-#include "BaseCamera.h"
 #include "BaseRenderer.h"
-#include "FlyingPlayer.h"
-#include "FlyingPlayerWithCamera.h"
 #include "InputManager.h"
 #include "Object.h"
-#include "Shader.h"
-#include "Texture.h"
 #include "TimeManager.h"
 
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
-#include "ECS/ComponentSystem.h"
+#include "ECS/ComponentManager.h"
+#include "ECS/Components/CameraComponent.h"
+#include "ECS/Components/CameraMovementComponent.h"
+#include "ECS/Components/NewMeshComponent.h"
+#include "ECS/Components/PlayerMovementComponent.h"
+#include "ECS/Components/TransformComponent.h"
 #include "ImGuiWindows/EngineUI.h"
-#include "Resources/Material.h"
 #include "Resources/Resource.h"
 #include "Resources/Scene.h"
 
@@ -41,17 +40,17 @@ MouseEngineContext::MouseEngineContext()
 #endif
     InitialiseImGui();
 
+    Components = new ComponentManager();
+    Entities = new EntityManager();
     Time = new TimeManager();
     Input = new InputManager(contextWindow);
     Assets = new AssetManager();
     Renderer = new BaseRenderer();
-    Components = new ComponentSystem();
+    
     
     print_debug_line("Engine context created");
     
-    LoadScene("Engine/Content/Scenes/GroundScene.scene");
-    
-    RefreshPlayerCount();
+    LoadScene("Engine/Content/Scenes/FlatPlane.scene");
     
     Input->RegisterInputFunction(GLFW_KEY_F1, PRESSED, [this](float _){ToggleWireframe();});
     Input->RegisterInputFunction(GLFW_KEY_ESCAPE, PRESSED, [this](float _)
@@ -72,12 +71,7 @@ MouseEngineContext::~MouseEngineContext()
     delete Assets;
     delete Renderer;
     delete Components;
-
-    for (int i = static_cast<int>(players.size()) - 1; i >= 0; --i)
-    {
-        delete players[i];
-    }
-    players.clear();
+    delete Entities;
 }
 
 MouseEngineContext* MouseEngineContext::GetInstance()
@@ -180,12 +174,6 @@ void MouseEngineContext::HandleProcess()
     }
 }
 
-void MouseEngineContext::RespawnPlayer(FlyingPlayer* player)
-{
-    glm::vec3 startPos = ActiveScene->startLocations[rand() % ActiveScene->startLocations.size()];
-    player->transform.SetPosition(startPos);
-}
-
 void MouseEngineContext::RenderImGui(EngineUI* engineUI)
 {
     ImGui_ImplGlfw_NewFrame();
@@ -213,54 +201,24 @@ void MouseEngineContext::EngineLoop()
     Input->SetMouseCaptured(true);
     Input->SetMouseVisibility(false);
     
+    Entity camera = Components->FilterEntities<CameraComponent>(Entities->GetAllEntities())[0];
+    
     while (!glfwWindowShouldClose(contextWindow))
     {
         Renderer->ClearEntireScreen();
         
         HandleProcess();
         
-        if (numPlayers > 1)
-        {
-            constexpr glm::vec4 clearColors[4] = {
-                glm::vec4(1, 0.9, 1, 1),
-                glm::vec4(1, 1, 0.9, 1),
-                glm::vec4(0.9, 1, 1, 1),
-                glm::vec4(0.9, 0.9, 0.9, 1),
-            };
-            
-            int rows = static_cast<int>(ceil(sqrt(numPlayers - 1)));
-            int columns = static_cast<int>(ceil(sqrt(numPlayers)));
-            int viewportWidth = framebufferSize.x / columns;
-            int viewportHeight = framebufferSize.y / rows;
-            
-            for (int i = 0; i < numPlayers; ++i)
-            {
-                int x = viewportWidth * (i % columns);
-                // int y = viewportHeight * (i % columns * columns);
-                int y = viewportHeight * floor((i / columns));
-                
-                
-                players[i]->playerCamera->MakeActive();
-                    
-                if (activeCamera != nullptr)
-                    activeCamera->SetAspectRatio(static_cast<float>(viewportWidth), static_cast<float>(viewportHeight));
-                Renderer->SetClearColor(clearColors[i % 4]);
-                Renderer->SetViewportDimensions(x, y, viewportWidth, viewportHeight);
-                Renderer->RenderScreen();
-            }
-        }
-        else
-        {
-            players[0]->playerCamera->MakeActive();
-            
-            if (activeCamera != nullptr)
-                activeCamera->SetAspectRatio(static_cast<float>(framebufferSize.x), static_cast<float>(framebufferSize.y));
-            Renderer->SetClearColor(glm::vec4(1.0f, 0.9f, 1.0f, 1.0f));
-            Renderer->SetViewportDimensions(0, 0, framebufferSize.x, framebufferSize.y);
-            Renderer->RenderScreen();
-        }
+        Components->GetComponent<PlayerMovementComponent>(camera).Process(Time->GetWorldDeltaTimef());
+        Components->GetComponent<CameraMovementComponent>(camera).Process(Time->GetWorldDeltaTimef());
         
-        ComponentContainer<Transform>* temp = static_cast<ComponentContainer<Transform>*>(Components->containerStorage[typeid(Transform).hash_code()]);
+        CameraComponent& cameraComp = Components->GetComponent<CameraComponent>(camera);
+        TransformComponent& cameraTransform = Components->GetComponent<TransformComponent>(camera);
+        
+        cameraComp.SetAspectRatio(static_cast<float>(framebufferSize.x), static_cast<float>(framebufferSize.y));
+        Renderer->SetClearColor(glm::vec4(1.0f, 0.9f, 1.0f, 1.0f));
+        Renderer->SetViewportDimensions(0, 0, framebufferSize.x, framebufferSize.y);
+        Renderer->RenderScreen(cameraComp.GetView(), cameraComp.GetProjection());
         
         RenderImGui(&engineUI);
         
@@ -301,35 +259,6 @@ void MouseEngineContext::LoadScene(const std::string& scenePath)
     if (ActiveScene != nullptr)
         delete ActiveScene;
     ActiveScene = newScene;
-
-    for (FlyingPlayerWithCamera*& player : players)
-        RespawnPlayer(player);
-}
-
-void MouseEngineContext::RefreshPlayerCount()
-{
-    constexpr PlayerInputMode inputModes[4] = {
-        WASD, ARROWS, CONTROLLER1, CONTROLLER2
-    };
-    
-    if (std::cmp_less(players.size(), numPlayers))
-    {
-        for (int i = static_cast<int>(players.size()); i < numPlayers; ++i)
-        {
-            FlyingPlayerWithCamera* newPlayer = new FlyingPlayerWithCamera();
-            RespawnPlayer(newPlayer);
-            newPlayer->SetInputMode(inputModes[i % 4]);
-            players.push_back(newPlayer);
-        }
-    }
-    if (std::cmp_greater(players.size(), numPlayers))
-    {
-        for (int i = static_cast<int>(players.size()) - 1; i >= numPlayers; --i)
-        {
-            delete players[i];
-            players.erase(players.begin() + i);
-        }
-    }
 }
 
 void MouseEngineContext::InputCallback(GLFWwindow* window, int key, int scancode, int action, int mods)
@@ -348,8 +277,8 @@ void MouseEngineContext::ResizeCallback(GLFWwindow* window, int width, int heigh
     framebufferSize.y = height;
     
     Renderer->SetViewportDimensions(0, 0, width, height);
-    if (activeCamera != nullptr)
-        activeCamera->SetAspectRatio(static_cast<float>(width), static_cast<float>(height));
+    // if (activeCamera != nullptr)
+    //     activeCamera->SetAspectRatio(static_cast<float>(width), static_cast<float>(height));
 }
 
 void MouseEngineContext::StaticInputCallback(GLFWwindow* window, int key, int scancode, int action, int mods)

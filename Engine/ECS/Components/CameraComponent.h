@@ -1,12 +1,15 @@
 ﻿#pragma once
-#include "Object3D.h"
-#include "ECS/Components/Transform.h"
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/ext/matrix_float4x4.hpp>
 
-class BaseCamera: public Object3D
+#include "Component.h"
+#include "../../Interfaces/ISerializable.h"
+
+struct TransformComponent;
+
+struct CameraComponent: Component, ISerializable
 {
-public:
-    BaseCamera();
-    
 private:
     glm::vec3 up = glm::vec3(0, 1, 0);
     float fov = 45.0f;
@@ -36,4 +39,5 @@ public:
     
     /** Sets this camera to the currently active one */
     void MakeActive();
+    std::string FetchSaveInfo() override;
 };

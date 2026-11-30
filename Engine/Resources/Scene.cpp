@@ -1,12 +1,13 @@
 ﻿#include "Scene.h"
 #include "../../Content/Components/MeshComponent.h"
-
-Scene::Scene()
-{
-    MouseEngineContext* context = MouseEngineContext::GetInstance();
-    context->Assets->LoadMesh("Engine/Content/Meshes/mouse.obj"); // Loads it to later re-use it for displaying the start positions
-    context->Assets->LoadMesh("Engine/Content/Meshes/monkey.obj"); // Loads it to later re-use it for displaying the end positions
-}
+#include "../ECS/ComponentManager.h"
+#include "../ECS/EntityManager.h"
+#include "../ECS/Components/CameraComponent.h"
+#include "../ECS/Components/CameraMovementComponent.h"
+#include "../ECS/Components/NameComponent.h"
+#include "../ECS/Components/NewMeshComponent.h"
+#include "../ECS/Components/PlayerMovementComponent.h"
+#include "../ECS/Components/TransformComponent.h"
 
 Scene::~Scene()
 {
@@ -14,85 +15,118 @@ Scene::~Scene()
         delete meshComponent;
 }
 
-void Scene::LoadMeshes()
+std::vector<std::string> Scene::GetComponentParameters(std::string line)
 {
-    if (!values.contains("mesh"))
-        return;
+    size_t startIndex = line.find('(') + 1;
+    size_t endIndex = line.find(',', startIndex + 1);
     
-    std::vector<std::string>& meshEntries = values["mesh"];
-    for (const std::string& entry : meshEntries)
+    if (endIndex == std::string::npos)
+        endIndex = line.find(')', startIndex + 1);
+                
+    std::vector<std::string> params;
+                
+    while (endIndex != std::string::npos)
     {
-        std::istringstream s(entry);
-        std::string meshPath;
-        std::string materialPath = "";
-        glm::vec3 pos, rot, scale;
-        
-        s >> meshPath
-        >> pos.x >> pos.y >> pos.z
-        >> rot.x >> rot.y >> rot.z
-        >> scale.x >> scale.y >> scale.z
-        >> materialPath;
-        
-        BaseMesh* mesh = MouseEngineContext::GetInstance()->Assets->LoadMesh(meshPath);
-        if (mesh == nullptr)
+        std::string result = line.substr(startIndex, endIndex - startIndex);
+        startIndex = endIndex + 1;
+        endIndex = line.find(',', startIndex + 1);
+        if (endIndex == std::string::npos)
+            endIndex = line.find(')', startIndex + 1);
+                    
+        if (result.empty())
             continue;
-        
-        Material* meshMaterial = materialPath.empty() ? nullptr : LoadResource<Material>(materialPath);
-        
-        MeshComponent* newMesh = new MeshComponent(mesh, meshMaterial);
-        sceneMeshes.push_back(newMesh);
-        
-        newMesh->transform.SetPosition(pos);
-        newMesh->transform.SetRotation(rot);
-        newMesh->transform.SetScale(scale);
+                    
+        result = result.substr(result.find_first_not_of(' '));
+                    
+        params.push_back(result);
     }
+    return params;
 }
 
-void Scene::FetchStartLocations()
+void Scene::LoadEntities()
 {
-    if (!values.contains("start"))
-        return;
-
-    BaseMesh* mouseMesh = EngineContext->Assets->LoadMesh("Engine/Content/Meshes/mouse.obj");
-    
-    for (const std::string& startLocation : values["start"])
+    if (!std::filesystem::exists(resourcePath))
     {
-        std::istringstream s(startLocation);
-        glm::vec3 location = glm::vec3(0.0f);
-        s >> location.x >> location.y >> location.z;
-        startLocations.push_back(location);
+        print_line(std::format("Could not find specified file: {}", resourcePath));
+        return;
+    }
         
-        MeshComponent* startMesh = new MeshComponent(mouseMesh, nullptr);
-        startMesh->transform.SetPosition(location);
-        sceneMeshes.push_back(startMesh);
+    std::fstream file(resourcePath);
+            
+    if (!file.is_open())
+    {
+        print_warning(std::format("Could not open file located at: {}", resourcePath));
+        return;
+    }
+        
+    std::string line;
+    Entity currentEntity = 0;
+    bool componentMode = false;
+    
+    ComponentManager* c = MouseEngineContext::GetInstance()->Components;
+    
+    while (std::getline(file, line))
+    {
+        if (line == "[Entity]")
+        {
+            currentEntity = MouseEngineContext::GetInstance()->Entities->CreateEntity();
+            componentMode = true;
+            continue;
+        }
+        
+        if (line.empty() && componentMode)
+        {
+            componentMode = false;
+            if (currentEntity != 0)
+                sceneEntities.push_back(currentEntity);
+            continue;
+        }
+        
+        if (componentMode)
+        {
+            if (line.starts_with(Component::GetComponentName<TransformComponent>()))
+            {
+                std::vector<std::string> params = GetComponentParameters(line);
+                
+                glm::vec3 pos, rot, scale;
+                pos.x = std::stof(params[0]);
+                pos.y = std::stof(params[1]);
+                pos.z = std::stof(params[2]);
+                rot.x = std::stof(params[3]);
+                rot.y = std::stof(params[4]);
+                rot.z = std::stof(params[5]);
+                scale.x = std::stof(params[6]);
+                scale.y = std::stof(params[7]);
+                scale.z = std::stof(params[8]);
+                
+                TransformComponent transform(pos, rot, scale);
+                c->AddComponent(currentEntity, transform);
+            }
+            
+            if (line.starts_with(Component::GetComponentName<NewMeshComponent>()))
+            {
+                std::vector<std::string> params = GetComponentParameters(line);
+                c->AddComponent(currentEntity, NewMeshComponent(
+                   MouseEngineContext::GetInstance()->Assets->LoadMesh(params[0]), 
+                   LoadResource<Material>(params[1])
+                ));
+            }
+            
+            if (line.starts_with(Component::GetComponentName<NameComponent>()))
+                c->AddComponent(currentEntity, NameComponent(GetComponentParameters(line)[0]));
+            
+            if (line.starts_with(Component::GetComponentName<PlayerMovementComponent>()))
+                c->AddComponent(currentEntity, PlayerMovementComponent(std::stof(GetComponentParameters(line)[0])));
+            
+            if (line.starts_with(Component::GetComponentName<CameraMovementComponent>()))
+                c->AddComponent<CameraMovementComponent>(currentEntity);
+            
+            if (line.starts_with(Component::GetComponentName<CameraComponent>()))
+                c->AddComponent<CameraComponent>(currentEntity);
+        }
     }
     
-    if (startLocations.empty())
-        startLocations.emplace_back(0.0f);
-}
-
-void Scene::FetchEndLocations()
-{
-    if (!values.contains("end"))
-        return;
-
-    BaseMesh* monkeyMesh = EngineContext->Assets->LoadMesh("Engine/Content/Meshes/monkey.obj");
-    
-    for (const std::string& endLocation : values["end"])
-    {
-        std::istringstream s(endLocation);
-        glm::vec3 location = glm::vec3(0.0f);
-        s >> location.x >> location.y >> location.z;
-        endLocations.push_back(location);
-        
-        MeshComponent* endMesh = new MeshComponent(monkeyMesh, nullptr);
-        endMesh->transform.SetPosition(location);
-        sceneMeshes.push_back(endMesh);
-        endMeshes.push_back(endMesh);
-    }
-    
-    if (endLocations.empty())
-        endLocations.emplace_back(0, 0, 5);
+    file.close();
 }
 
 void Scene::InitializeResource()
@@ -100,45 +134,52 @@ void Scene::InitializeResource()
     if (values.contains("sceneName"))
         sceneName = values["sceneName"][0];
     
-    LoadMeshes();
-    FetchStartLocations();
-    FetchEndLocations();
+    LoadEntities();
+    
+    values.clear();
 }
 
 void Scene::SaveToFile(std::string path)
 {
-    values.clear();
-    
-    AddValue("sceneName", sceneName);
+    std::string fileEnding = GetResourceFileEnding();
+    if (!path.ends_with("." + fileEnding))
+        path += "." + fileEnding;
 
-    for (MeshComponent*& mesh : sceneMeshes)
+    std::ofstream saveFile(path);
+    
+    if (!saveFile.is_open())
     {
-        glm::vec3 pos = mesh->transform.GetPosition();
-        glm::vec3 rot = mesh->transform.GetRotation();
-        glm::vec3 scale = mesh->transform.GetScale();
-        
-        std::string value = std::format(
-        "{} "
-        "{} {} {} "
-        "{} {} {} "
-        "{} {} {} "
-        "{}",
-        mesh->mesh->meshPath,
-        pos.x, pos.y, pos.z,
-        rot.x, rot.y, rot.z,
-        scale.x, scale.y, scale.z,
-        mesh->GetMaterial()->resourcePath
-        );
-        
-        AddValue("mesh", value);
+        print_warning(std::format("Could not create file at \"{}\", could not open file.", path));
+        saveFile.close();
+        return;
     }
     
-    Resource::SaveToFile(path);
-    
-    values.clear();
-}
+    saveFile << GetResourceIdentifier() << "\n";
 
-void Scene::Process(float deltaTime)
-{
+    ComponentManager* c = MouseEngineContext::GetInstance()->Components;
     
+    for (Entity entity : sceneEntities)
+    {
+        saveFile << "\n[Entity]\n";
+        
+        if (c->HasComponent<NameComponent>(entity)) 
+            saveFile << GetSerializedData<NameComponent>(entity);
+        
+        if (c->HasComponent<TransformComponent>(entity)) 
+            saveFile << GetSerializedData<TransformComponent>(entity);
+        
+        if (c->HasComponent<NewMeshComponent>(entity)) 
+            saveFile << GetSerializedData<NewMeshComponent>(entity);
+        
+        if (c->HasComponent<CameraComponent>(entity)) 
+            saveFile << GetSerializedData<CameraComponent>(entity);
+        
+        if (c->HasComponent<CameraMovementComponent>(entity)) 
+            saveFile << GetSerializedData<CameraMovementComponent>(entity);
+        
+        if (c->HasComponent<PlayerMovementComponent>(entity)) 
+            saveFile << GetSerializedData<PlayerMovementComponent>(entity);
+    }
+    
+    saveFile.close();
 }

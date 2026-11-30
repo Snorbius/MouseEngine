@@ -1,14 +1,27 @@
 ﻿#pragma once
-
 #include <glm/vec3.hpp>
 #include <glm/ext/matrix_float4x4.hpp>
+#include <glm/ext/matrix_transform.hpp>
 
+<<<<<<<< HEAD:Engine/ECS/Components/TransformComponent.h
+<<<<<<<< HEAD:Engine/ECS/Components/TransformComponent.h
+#include "Component.h"
+#include "../../Interfaces/ISerializable.h"
+
+struct TransformComponent: Component, ISerializable
+========
 #include "../Component.h"
 
 class Transform: public Component
+>>>>>>>> master:Engine/ECS/Components/Transform.h
+========
+#include "../Component.h"
+
+class Transform: public Component
+>>>>>>>> master:Engine/ECS/Components/Transform.h
 {
-public:
-    Transform();
+    TransformComponent(): TransformComponent(glm::vec3(0), glm::vec3(0), glm::vec3(1)) { }
+    TransformComponent(glm::vec3 pos, glm::vec3 rot, glm::vec3 scale);
     
 private:
     glm::vec3 position = glm::vec3(0.0f);
@@ -39,4 +52,5 @@ public:
     void SetRotation(glm::vec3 value);
     void Rotate(glm::vec3 value);
     void PointAt(glm::vec3 targetPosition);
+    std::string FetchSaveInfo() override;
 };

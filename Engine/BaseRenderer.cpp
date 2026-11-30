@@ -1,12 +1,42 @@
 ﻿#include "BaseRenderer.h"
 
-#include "BaseCamera.h"
-#include "Renderable.h"
+#include "BaseMesh.h"
+#include "ECS/ComponentManager.h"
+#include "ECS/EntityManager.h"
+#include "ECS/Components/NewMeshComponent.h"
+#include "ECS/Components/TransformComponent.h"
 #include "Resources/Material.h"
 
 BaseRenderer::BaseRenderer()
 {
     EngineContext = MouseEngineContext::GetInstance();
+    entitiesToRender = EngineContext->Components->FilterEntities<NewMeshComponent, TransformComponent>(EngineContext->Entities->GetAllEntities());
+    EngineContext->Components->RegisterAddCallback([this](Entity entity){ OnEntityComponentAdded(entity); });
+    EngineContext->Components->RegisterRemoveCallback([this](Entity entity){ OnEntityComponentRemoved(entity); });
+}
+
+void BaseRenderer::OnEntityComponentAdded(Entity entity)
+{
+    if (std::ranges::find(entitiesToRender, entity) != entitiesToRender.end())
+        return;
+    
+    ComponentManager* c = EngineContext->Components;
+    bool hasMesh = c->HasComponent<NewMeshComponent>(entity);
+    bool hasTransform = c->HasComponent<TransformComponent>(entity);
+    if (hasMesh && hasTransform)
+        entitiesToRender.push_back(entity);
+}
+
+void BaseRenderer::OnEntityComponentRemoved(Entity entity)
+{
+    ComponentManager* c = EngineContext->Components;
+    auto index = std::ranges::find(entitiesToRender, entity);
+    if (index != entitiesToRender.end() &&
+        (!c->HasComponent<NewMeshComponent>(entity) || 
+        !c->HasComponent<TransformComponent>(entity)))
+    {
+        entitiesToRender.erase(index);
+    }
 }
 
 void BaseRenderer::ClearScreen()
@@ -16,65 +46,17 @@ void BaseRenderer::ClearScreen()
     glClear(GL_DEPTH_BUFFER_BIT);
 }
 
-void BaseRenderer::RenderScreen()
+void BaseRenderer::RenderScreen(const glm::mat4& view, const glm::mat4& projection)
 {
     ClearScreen();
     
-    if (EngineContext->activeCamera != nullptr)
+    for (Shader* element : EngineContext->Assets->GetAllLoadedShaders())
     {
-        for (Shader* element : EngineContext->Assets->GetAllLoadedShaders())
-        {
-            element->SetUniform("u_view", EngineContext->activeCamera->GetView());
-            element->SetUniform("u_projection", EngineContext->activeCamera->GetProjection());
-        }
+        element->SetUniform("u_view", view);
+        element->SetUniform("u_projection", projection);
     }
     
-    for (std::pair<Material* const, std::vector<Renderable*>>& vectorElement : objectsToRender)
-    {
-        vectorElement.first->Use();
-        Shader* shader = vectorElement.first->shader;
-        for (Renderable* renderable : vectorElement.second)
-            if (renderable != nullptr)
-                renderable->Render(shader);
-    }
-}
-
-void BaseRenderer::RegisterRenderable(Renderable* renderable, Material* material)
-{
-    if (renderable == nullptr)
-        return;
-    
-    if (material == nullptr)
-        material = Material::GetFallbackMaterial();
- 
-    if (renderableMaterialMap.contains(renderable))
-    {
-        if (renderableMaterialMap[renderable] == material) // Do nothing if the renderable is already registered on this material
-            return;
-        
-        UnregisterRenderable(renderable); // Unregister the renderable from its existing material before changing it.
-    }
-    
-    if (!objectsToRender.contains(material))
-        objectsToRender[material] = {};
-    
-    objectsToRender[material].push_back(renderable);
-    renderableMaterialMap[renderable] = material;
-}
-
-void BaseRenderer::UnregisterRenderable(Renderable* renderable)
-{
-    if (!renderableMaterialMap.contains(renderable))
-        return;
-
-    std::vector<Renderable*>& v = objectsToRender[renderableMaterialMap[renderable]];
-
-    auto index = std::ranges::find(v, renderable);
-    
-    if (index != v.end())
-        v.erase(index);
-    
-    renderableMaterialMap.erase(renderable);
+    RenderComponents(view, projection);
 }
 
 void BaseRenderer::SetClearColor(glm::vec4 color)
@@ -98,4 +80,22 @@ void BaseRenderer::ClearEntireScreen()
     glDisable(GL_SCISSOR_TEST);
     ClearScreen();
     glEnable(GL_SCISSOR_TEST);
+}
+
+void BaseRenderer::RenderComponents(const glm::mat4& view, const glm::mat4& projection)
+{
+    for (Entity entity : entitiesToRender)
+    {
+        TransformComponent& transform = EngineContext->Components->GetComponent<TransformComponent>(entity);
+        NewMeshComponent& mesh = EngineContext->Components->GetComponent<NewMeshComponent>(entity);
+        Material* material = mesh.material;
+        
+        material->Use();
+        material->shader->SetUniform("u_view", view);
+        material->shader->SetUniform("u_projection", projection);
+        
+        material->shader->SetUniform("u_transform", transform.GetTransformMatrix());
+        if (mesh.mesh != nullptr)
+            mesh.mesh->Render(material->shader);
+    }
 }

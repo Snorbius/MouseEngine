@@ -8,7 +8,8 @@
 #include "LogManager.h"
 #include "ImGuiWindows/EngineUI.h"
 
-class ComponentSystem;
+class EntityManager;
+class ComponentManager;
 class FlyingPlayer;
 class Scene;
 class FlyingPlayerWithCamera;
@@ -39,8 +40,6 @@ public:
     
     glm::ivec2 framebufferSize = glm::ivec2(DEFAULT_WINDOW_WIDTH, DEFAULT_WINDOW_HEIGHT);
     
-    BaseCamera* activeCamera; 
-    
     int numPlayers = 1;
     
 private:
@@ -58,7 +57,6 @@ private:
     void InitialiseImGui();
     
     void HandleProcess();
-    void RespawnPlayer(FlyingPlayer* player);
     void RenderImGui(EngineUI* engineUI);
 
 protected:
@@ -72,11 +70,13 @@ protected:
     ~MouseEngineContext();
     
 public:
+    // TODO: Why pointers?
     TimeManager* Time;
     InputManager* Input;
     AssetManager* Assets;
     BaseRenderer* Renderer;
-    ComponentSystem* Components;
+    ComponentManager* Components;
+    EntityManager* Entities;
     
     /** Starts the full engine loop */
     void EngineLoop();
@@ -106,10 +106,4 @@ public:
      * @param scenePath The path to the scene.
      */
     void LoadScene(const std::string& scenePath);
-
-    /**
-     * Checks the player count and deletes/creates players based on the difference. 
-     * This function is very temporary teehee.
-     */
-    void RefreshPlayerCount();
 };

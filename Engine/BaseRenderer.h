@@ -2,6 +2,9 @@
 #include <map>
 #include <vector>
 #include <glm/vec4.hpp>
+#include <glm/ext/matrix_float4x4.hpp>
+
+#include "ECS/EntityManager.h"
 
 class MouseEngineContext;
 class Renderable;
@@ -15,11 +18,13 @@ public:
 private:
     MouseEngineContext* EngineContext;
     
-    std::map<Material*, std::vector<Renderable*>> objectsToRender;
-    std::map<Renderable*, Material*> renderableMaterialMap;
+    std::vector<Entity> entitiesToRender;
     
     glm::vec4 clearColor = glm::vec4(1.0f, 0.9f, 1.0f, 1.0f);
     glm::ivec4 viewport;
+    
+    void OnEntityComponentAdded(Entity entity);
+    void OnEntityComponentRemoved(Entity entity);
     
 public:
     void ClearScreen();
@@ -27,20 +32,7 @@ public:
     /**
      * Renders the screen.
      */
-    void RenderScreen();
-
-    /**
-     * Registers a renderable to be rendered with a specified material.
-     * @param renderable The object to render.
-     * @param material The material to render the object with. Leaving this at null with instead use a fallback material.
-     */
-    void RegisterRenderable(Renderable* renderable, Material* material);
-
-    /**
-     * Unregisters an object to no longer be rendered.
-     * @param renderable The object to unregister.
-     */
-    void UnregisterRenderable(Renderable* renderable);
+    void RenderScreen(const glm::mat4& view, const glm::mat4& projection);
 
     /**
      * Sets the color used when clearing the screen.
@@ -62,4 +54,6 @@ public:
      * Scissor testing is temporarily disabled to achieve this.
      */
     void ClearEntireScreen();
+    
+    void RenderComponents(const glm::mat4& view, const glm::mat4& projection);
 };

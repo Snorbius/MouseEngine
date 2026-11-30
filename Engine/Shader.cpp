@@ -8,7 +8,6 @@
 #include <glm/gtc/type_ptr.hpp>
 
 #include "LogManager.h"
-#include "ECS/Components/Transform.h"
 
 using namespace MouseLogs;
 
