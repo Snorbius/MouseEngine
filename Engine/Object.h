@@ -1,9 +1,8 @@
 ﻿#pragma once
-#include "ECS/Entity.h"
 
 class MouseEngineContext;
 
-class Object: public Entity
+class Object
 {
 public:
     Object();
