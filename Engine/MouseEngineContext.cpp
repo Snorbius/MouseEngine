@@ -2,13 +2,11 @@
 
 #include <algorithm>
 #include <format>
-#include <utility>
 #include <variant>
 
 #include "AssetManager.h"
 #include "BaseRenderer.h"
 #include "InputManager.h"
-#include "Object.h"
 #include "TimeManager.h"
 
 #include "imgui.h"
@@ -167,11 +165,6 @@ void MouseEngineContext::HandleProcess()
     float deltaTime = Time->GetWorldDeltaTimef();
     Input->Update(deltaTime);
     
-    for (Object* object : processObjects)
-    {
-        // Thanks to the ~Object deconstructor, this value *should* never be null, might need to revisit
-        object->Process(deltaTime);
-    }
 }
 
 void MouseEngineContext::RenderImGui(EngineUI* engineUI)
@@ -228,19 +221,15 @@ void MouseEngineContext::EngineLoop()
     }
 }
 
-void MouseEngineContext::RegisterForProcess(Object* object)
-{
-    // Only add it to the list if it doesn't already exist. This might not be worth it for performance reasons?
-    if (std::ranges::find(processObjects, object) == processObjects.end()) 
-        processObjects.emplace_back(object);
-}
+// void MouseEngineContext::RegisterForProcess(Object* object)
+// {
+// 
+// }
 
-void MouseEngineContext::UnRegisterForProcess(Object* object)
-{
-    auto index = std::ranges::find(processObjects, object);
-    if (index != processObjects.end())
-        processObjects.erase(index);
-}
+// void MouseEngineContext::UnRegisterForProcess(Object* object)
+// {
+// 
+// }
 
 bool MouseEngineContext::HasFocus() const
 {

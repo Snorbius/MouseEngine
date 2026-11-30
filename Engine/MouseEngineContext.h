@@ -35,7 +35,6 @@ public:
     
     /** Fetch the engine context instance */
     static MouseEngineContext* GetInstance();
-    std::vector<Object*> processObjects;
     std::vector<IKeyboardInputCallback*> inputObjects;
     
     glm::ivec2 framebufferSize = glm::ivec2(DEFAULT_WINDOW_WIDTH, DEFAULT_WINDOW_HEIGHT);
@@ -86,14 +85,14 @@ public:
      * NOTE: This should not be called manually, use Object::SetProcessEnabled instead.
      * @param object The object to enable process for.
      */
-    void RegisterForProcess(Object* object);
+    // void RegisterForProcess(Object* object);
     
     /**
      * Unregisters the object from receiving a process call every engine tick.
      * NOTE: This should not be called manually, use Object::SetProcessEnabled instead.
      * @param object The object to disable process for.
      */
-    void UnRegisterForProcess(Object* object);
+    // void UnRegisterForProcess(Object* object);
 
     /**
      * Returns whether the application has focus or not.

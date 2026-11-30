@@ -13,7 +13,6 @@ public:
     
 private:
     std::vector<glm::vec3> endLocations;
-    std::vector<MeshComponent*> endMeshes;
     
     std::vector<Entity> sceneEntities;
     
@@ -25,7 +24,6 @@ private:
     
 public:
     std::string sceneName = "placeholder";
-    std::vector<MeshComponent*> sceneMeshes;
     std::vector<glm::vec3> startLocations;
     
     

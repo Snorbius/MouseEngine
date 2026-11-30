@@ -1,5 +1,4 @@
 ﻿#include "Scene.h"
-#include "../../Content/Components/MeshComponent.h"
 #include "../ECS/ComponentManager.h"
 #include "../ECS/EntityManager.h"
 #include "../ECS/Components/CameraComponent.h"
@@ -11,8 +10,7 @@
 
 Scene::~Scene()
 {
-    for (MeshComponent*& meshComponent : sceneMeshes)
-        delete meshComponent;
+    
 }
 
 std::vector<std::string> Scene::GetComponentParameters(std::string line)
