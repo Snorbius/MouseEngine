@@ -115,14 +115,7 @@ bool ComponentManager::HasComponent(Entity entity)
 template <typename T>
 T& ComponentManager::AddComponent(Entity entity)
 {
-    ComponentContainer<T>* container = GetContainer<T>();
-    
-    T& ref = container->AddComponent(entity);
-
-    for (const std::pair<const unsigned long long, std::function<void(unsigned)>>& addCallback : addCallbacks)
-        addCallback.second(entity);
-    
-    return ref;
+    return AddComponent(entity, T());
 }
 
 template <typename T>
@@ -130,7 +123,12 @@ T& ComponentManager::AddComponent(Entity entity, T component)
 {
     ComponentContainer<T>* container = GetContainer<T>();
     
-    return container->AddComponent(entity, component);
+    T& ref = container->AddComponent(entity, component);
+
+    for (const std::pair<const unsigned long long, std::function<void(unsigned)>>& addCallback : addCallbacks)
+        addCallback.second(entity);
+    
+    return ref;
 }
 
 template <typename T>

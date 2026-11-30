@@ -40,12 +40,13 @@ MouseEngineContext::MouseEngineContext()
 #endif
     InitialiseImGui();
 
+    Components = new ComponentManager();
+    Entities = new EntityManager();
     Time = new TimeManager();
     Input = new InputManager(contextWindow);
     Assets = new AssetManager();
     Renderer = new BaseRenderer();
-    Components = new ComponentManager();
-    Entities = new EntityManager();
+    
     
     print_debug_line("Engine context created");
     

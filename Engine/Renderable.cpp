@@ -10,7 +10,6 @@
 
 Renderable::~Renderable()
 {
-    MouseEngineContext::GetInstance()->Renderer->UnregisterRenderable(this);
 }
 
 void Renderable::RenderObject(std::string name, TransformComponent transform, Shader* shader)

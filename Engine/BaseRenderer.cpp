@@ -1,7 +1,6 @@
 ﻿#include "BaseRenderer.h"
 
 #include "BaseMesh.h"
-#include "Renderable.h"
 #include "ECS/ComponentManager.h"
 #include "ECS/EntityManager.h"
 #include "ECS/Components/NewMeshComponent.h"
@@ -11,6 +10,33 @@
 BaseRenderer::BaseRenderer()
 {
     EngineContext = MouseEngineContext::GetInstance();
+    entitiesToRender = EngineContext->Components->FilterEntities<NewMeshComponent, TransformComponent>(EngineContext->Entities->GetAllEntities());
+    EngineContext->Components->RegisterAddCallback([this](Entity entity){ OnEntityComponentAdded(entity); });
+    EngineContext->Components->RegisterRemoveCallback([this](Entity entity){ OnEntityComponentRemoved(entity); });
+}
+
+void BaseRenderer::OnEntityComponentAdded(Entity entity)
+{
+    if (std::ranges::find(entitiesToRender, entity) != entitiesToRender.end())
+        return;
+    
+    ComponentManager* c = EngineContext->Components;
+    bool hasMesh = c->HasComponent<NewMeshComponent>(entity);
+    bool hasTransform = c->HasComponent<TransformComponent>(entity);
+    if (hasMesh && hasTransform)
+        entitiesToRender.push_back(entity);
+}
+
+void BaseRenderer::OnEntityComponentRemoved(Entity entity)
+{
+    ComponentManager* c = EngineContext->Components;
+    auto index = std::ranges::find(entitiesToRender, entity);
+    if (index != entitiesToRender.end() &&
+        (!c->HasComponent<NewMeshComponent>(entity) || 
+        !c->HasComponent<TransformComponent>(entity)))
+    {
+        entitiesToRender.erase(index);
+    }
 }
 
 void BaseRenderer::ClearScreen()
@@ -31,44 +57,6 @@ void BaseRenderer::RenderScreen(const glm::mat4& view, const glm::mat4& projecti
     }
     
     RenderComponents(view, projection);
-}
-
-void BaseRenderer::RegisterRenderable(Renderable* renderable, Material* material)
-{
-    if (renderable == nullptr)
-        return;
-    
-    if (material == nullptr)
-        material = Material::GetFallbackMaterial();
- 
-    if (renderableMaterialMap.contains(renderable))
-    {
-        if (renderableMaterialMap[renderable] == material) // Do nothing if the renderable is already registered on this material
-            return;
-        
-        UnregisterRenderable(renderable); // Unregister the renderable from its existing material before changing it.
-    }
-    
-    if (!objectsToRender.contains(material))
-        objectsToRender[material] = {};
-    
-    objectsToRender[material].push_back(renderable);
-    renderableMaterialMap[renderable] = material;
-}
-
-void BaseRenderer::UnregisterRenderable(Renderable* renderable)
-{
-    if (!renderableMaterialMap.contains(renderable))
-        return;
-
-    std::vector<Renderable*>& v = objectsToRender[renderableMaterialMap[renderable]];
-
-    auto index = std::ranges::find(v, renderable);
-    
-    if (index != v.end())
-        v.erase(index);
-    
-    renderableMaterialMap.erase(renderable);
 }
 
 void BaseRenderer::SetClearColor(glm::vec4 color)
@@ -96,9 +84,7 @@ void BaseRenderer::ClearEntireScreen()
 
 void BaseRenderer::RenderComponents(const glm::mat4& view, const glm::mat4& projection)
 {
-    std::vector<Entity> entities = EngineContext->Components->FilterEntities<NewMeshComponent, TransformComponent>(EngineContext->Entities->GetAllEntities());
-
-    for (Entity entity : entities)
+    for (Entity entity : entitiesToRender)
     {
         TransformComponent& transform = EngineContext->Components->GetComponent<TransformComponent>(entity);
         NewMeshComponent& mesh = EngineContext->Components->GetComponent<NewMeshComponent>(entity);
