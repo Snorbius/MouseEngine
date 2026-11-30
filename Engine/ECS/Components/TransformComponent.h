@@ -4,10 +4,16 @@
 #include <glm/ext/matrix_transform.hpp>
 
 <<<<<<<< HEAD:Engine/ECS/Components/TransformComponent.h
+<<<<<<<< HEAD:Engine/ECS/Components/TransformComponent.h
 #include "Component.h"
 #include "../../Interfaces/ISerializable.h"
 
 struct TransformComponent: Component, ISerializable
+========
+#include "../Component.h"
+
+class Transform: public Component
+>>>>>>>> master:Engine/ECS/Components/Transform.h
 ========
 #include "../Component.h"
 
