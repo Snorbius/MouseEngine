@@ -15,7 +15,7 @@ protected:
     /**
      * Helper function to fetch a component of specified type that belongs to the same entity as this component.
      * @tparam T Type of the component you want to fetch.
-     * @return An optional, containing the component, if found.
+     * @return Whether the owning entity had this component.
      */
     template <typename T> 
     bool TryGetSiblingComponent(T& component) const;

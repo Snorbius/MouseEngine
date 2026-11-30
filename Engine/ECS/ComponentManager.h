@@ -16,25 +16,70 @@ private:
 public:
     template <typename T>
     ComponentContainer<T>* GetContainer();
-    
+
+    /**
+     * Checks whether a given entity has a component of a specified type.
+     * @tparam T The type of the component.
+     * @param entity The relevant entity.
+     * @return Whether the entity has such a component.
+     */
     template <typename T>
     bool HasComponent(Entity entity);
-    
+
+    /**
+     * Adds a component of specified type to an entity.
+     * @tparam T The type of the component.
+     * @param entity The relevant entity.
+     * @return A reference to the newly added component.
+     */
     template <typename T>
     T& AddComponent(Entity entity);
-    
+
+    /**
+     * Adds a component of specified type to an entity. The newly added component will retain any values set on 
+     * the component parameter.
+     * @tparam T The type of the component.
+     * @param entity The relevant entity.
+     * @param component A component to use as a base.
+     * @return 
+     */
     template <typename T>
     T& AddComponent(Entity entity, T component);
-    
+
+    /**
+     * Tries to fetch a component of a specified type from an entity.
+     * @tparam T The type of the component.
+     * @param entity The relevant entity.
+     * @param component A reference where the component (if found) will be placed.
+     * @return Whether the entity had such a component.
+     */
     template <typename T>
     bool TryGetComponent(Entity entity, T& component);
-    
+
+    /**
+     * Directly fetches a component from an entity. This function will NOT validate, make sure the entity in question 
+     * has this component before calling this.
+     * @tparam T The type of the component.
+     * @param entity The relevant entity.
+     * @return A reference to the component.
+     */
     template <typename T>
     T& GetComponent(Entity entity);
-    
+
+    /**
+     * Removes a component of specified type from the given entity.
+     * @tparam T The type of the component.
+     * @param entity The relevant entity.
+     */
     template <typename T>
     void RemoveComponent(Entity entity);
-    
+
+    /**
+     * Filters a list of entities to only contain entities that has the specified components.
+     * @tparam Types The types to filter to.
+     * @param entities A base list of entities to filter.
+     * @return The filtered list.
+     */
     template <typename T, typename... Types>
     std::vector<Entity> FilterEntities(std::vector<Entity> entities);
 };
