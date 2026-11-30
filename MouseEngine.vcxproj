@@ -148,6 +148,8 @@
     <ClCompile Include="Engine\ECS\Components\NameComponent.cpp" />
     <ClCompile Include="Engine\ECS\Components\NewMeshComponent.cpp" />
     <ClCompile Include="Engine\ECS\Components\PlayerMomvementComponent.cpp" />
+    <ClCompile Include="Engine\ECS\Components\Systems\BaseSystem.cpp" />
+    <ClCompile Include="Engine\ECS\Components\Systems\PlayerSystem.cpp" />
     <ClCompile Include="Engine\ECS\Components\TransformComponent.cpp" />
     <ClCompile Include="Engine\ECS\EntityManager.cpp" />
     <ClCompile Include="Engine\imgui-docking\backends\imgui_impl_glfw.cpp" />
@@ -189,6 +191,8 @@
     <ClInclude Include="Engine\ECS\Components\NameComponent.h" />
     <ClInclude Include="Engine\ECS\Components\NewMeshComponent.h" />
     <ClInclude Include="Engine\ECS\Components\PlayerMovementComponent.h" />
+    <ClInclude Include="Engine\ECS\Components\Systems\BaseSystem.h" />
+    <ClInclude Include="Engine\ECS\Components\Systems\PlayerSystem.h" />
     <ClInclude Include="Engine\ECS\Components\TransformComponent.h" />
     <ClInclude Include="Engine\ECS\EntityManager.h" />
     <ClInclude Include="Engine\imgui-docking\backends\imgui_impl_glfw.h" />

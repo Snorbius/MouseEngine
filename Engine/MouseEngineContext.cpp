@@ -18,6 +18,7 @@
 #include "ECS/Components/NewMeshComponent.h"
 #include "ECS/Components/PlayerMovementComponent.h"
 #include "ECS/Components/TransformComponent.h"
+#include "ECS/Components/Systems/PlayerSystem.h"
 #include "ImGuiWindows/EngineUI.h"
 #include "Resources/Resource.h"
 #include "Resources/Scene.h"
@@ -164,7 +165,9 @@ void MouseEngineContext::HandleProcess()
     Time->Update();
     float deltaTime = Time->GetWorldDeltaTimef();
     Input->Update(deltaTime);
-    
+
+    for (BaseSystem*& system : processSystems)
+        system->Process(deltaTime);
 }
 
 void MouseEngineContext::RenderImGui(EngineUI* engineUI)
@@ -196,14 +199,16 @@ void MouseEngineContext::EngineLoop()
     
     Entity camera = Components->FilterEntities<CameraComponent>(Entities->GetAllEntities())[0];
     
+    PlayerSystem ps;
+    
     while (!glfwWindowShouldClose(contextWindow))
     {
         Renderer->ClearEntireScreen();
         
         HandleProcess();
         
-        Components->GetComponent<PlayerMovementComponent>(camera).Process(Time->GetWorldDeltaTimef());
-        Components->GetComponent<CameraMovementComponent>(camera).Process(Time->GetWorldDeltaTimef());
+        // Components->GetComponent<PlayerMovementComponent>(camera).Process(Time->GetWorldDeltaTimef());
+        // Components->GetComponent<CameraMovementComponent>(camera).Process(Time->GetWorldDeltaTimef());
         
         CameraComponent& cameraComp = Components->GetComponent<CameraComponent>(camera);
         TransformComponent& cameraTransform = Components->GetComponent<TransformComponent>(camera);
@@ -221,15 +226,10 @@ void MouseEngineContext::EngineLoop()
     }
 }
 
-// void MouseEngineContext::RegisterForProcess(Object* object)
-// {
-// 
-// }
-
-// void MouseEngineContext::UnRegisterForProcess(Object* object)
-// {
-// 
-// }
+void MouseEngineContext::RegisterForProcess(BaseSystem* system)
+{
+    processSystems.push_back(system);
+}
 
 bool MouseEngineContext::HasFocus() const
 {

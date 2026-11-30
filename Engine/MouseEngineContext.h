@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 // ReSharper disable once CppUnusedIncludeDirective
+#include <functional>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <glm/vec2.hpp>
@@ -8,6 +9,7 @@
 #include "LogManager.h"
 #include "ImGuiWindows/EngineUI.h"
 
+class BaseSystem;
 class EntityManager;
 class ComponentManager;
 class FlyingPlayer;
@@ -19,7 +21,6 @@ class AssetManager;
 class InputManager;
 class TimeManager;
 
-class Object;
 class IKeyboardInputCallback;
 using namespace MouseLogs;
 
@@ -45,9 +46,9 @@ private:
     GLFWwindow* contextWindow = nullptr;
     bool wireframe = false;
     
-    std::vector<FlyingPlayerWithCamera*> players;
-    
     Scene* ActiveScene = nullptr;
+    
+    std::vector<BaseSystem*> processSystems;
     
     bool InitialiseGLFW();
     bool InitialiseGLAD();
@@ -81,19 +82,11 @@ public:
     void EngineLoop();
 
     /**
-     * Registers the object to receive a process call every engine tick.
-     * NOTE: This should not be called manually, use Object::SetProcessEnabled instead.
-     * @param object The object to enable process for.
+     * Register a system to receive process call every engine tick. BaseSystem does this by default.
+     * @param system The system to register
      */
-    // void RegisterForProcess(Object* object);
+    void RegisterForProcess(BaseSystem* system);
     
-    /**
-     * Unregisters the object from receiving a process call every engine tick.
-     * NOTE: This should not be called manually, use Object::SetProcessEnabled instead.
-     * @param object The object to disable process for.
-     */
-    // void UnRegisterForProcess(Object* object);
-
     /**
      * Returns whether the application has focus or not.
      * @return Whether it has focus

@@ -95,6 +95,14 @@ public:
      */
     template <typename T, typename... Types>
     std::vector<Entity> FilterEntities(std::vector<Entity> entities);
+
+    /**
+     * Get a list of all components of a specified type.
+     * @tparam T The component type.
+     * @return A vector of all components
+     */
+    template<typename T>
+    std::vector<T>& GetAllComponentsOfType();
 };
 
 template <typename T>
@@ -166,4 +174,10 @@ std::vector<Entity> ComponentManager::FilterEntities(std::vector<Entity> entitie
         return FilterEntities<Types...>(filtered);
         
     return filtered;
+}
+
+template <typename T>
+std::vector<T>& ComponentManager::GetAllComponentsOfType()
+{
+    return GetContainer<T>()->components;
 }
