@@ -1,4 +1,7 @@
 ﻿#pragma once
+#include <functional>
+#include <map>
+#include <set>
 #include <string>
 #include <unordered_map>
 
@@ -13,10 +16,20 @@ public:
 private:
     std::unordered_map<std::string, BaseComponentContainer*> containerStorage;
     
+    size_t currentCallbackId = 0;
+    std::map<size_t, std::function<void(Entity)>> addCallbacks;
+    std::map<size_t, std::function<void(Entity)>> removeCallbacks;
+    
+    
 public:
     template <typename T>
     ComponentContainer<T>* GetContainer();
 
+    size_t RegisterAddCallback(const std::function<void(Entity)>& func);
+    void UnregisterAddCallback(size_t callbackId);
+    size_t RegisterRemoveCallback(const std::function<void(Entity)>& func);
+    void UnregisterRemoveCallback(size_t callbackId);
+    
     /**
      * Checks whether a given entity has a component of a specified type.
      * @tparam T The type of the component.
@@ -104,7 +117,12 @@ T& ComponentManager::AddComponent(Entity entity)
 {
     ComponentContainer<T>* container = GetContainer<T>();
     
-    return container->AddComponent(entity);
+    T& ref = container->AddComponent(entity);
+
+    for (const std::pair<const unsigned long long, std::function<void(unsigned)>>& addCallback : addCallbacks)
+        addCallback.second(entity);
+    
+    return ref;
 }
 
 template <typename T>
@@ -135,6 +153,9 @@ void ComponentManager::RemoveComponent(Entity entity)
     ComponentContainer<T>* container = GetContainer<T>();
     
     container->RemoveComponent(entity);
+    
+    for (const std::pair<const unsigned long long, std::function<void(unsigned)>>& removeCallback : removeCallbacks)
+        removeCallback.second(entity);
 }
 
 template <typename T, typename ... Types>
