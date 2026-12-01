@@ -5,6 +5,7 @@
 
 #include "TransformComponent.h"
 #include "../../MouseEngineContext.h"
+#include "misc/cpp/imgui_stdlib.h"
 
 glm::mat4 CameraComponent::GetView() const
 {
@@ -66,4 +67,12 @@ void CameraComponent::MakeActive()
 std::string CameraComponent::FetchSaveInfo()
 {
     return "";
+}
+
+void CameraComponent::OnImGui()
+{
+    ImGui::DragFloat("FOV", &fov, 1, 10, 179);
+    ImGui::DragFloat("Near Distance", &nearPlane);
+    ImGui::DragFloat("Far Distance", &farPlane, 10, 10, 1000);
+    ImGui::Checkbox("Orthographic", &orthographic);
 }

@@ -41,4 +41,5 @@ public:
     void Rotate(glm::vec3 value);
     void PointAt(glm::vec3 targetPosition);
     std::string FetchSaveInfo() override;
+    void OnImGui();
 };

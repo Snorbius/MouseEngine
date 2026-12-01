@@ -7,6 +7,8 @@ class Resource;
 class Texture;
 class BaseMesh;
 
+#define MESH_FOLDER_PATH "Engine/Content/Meshes"
+
 class AssetManager
 {
 public:
@@ -21,6 +23,8 @@ private:
     std::vector<Shader*> allShaders = {};
     
     std::map<std::string, Resource*> loadedResources;
+    
+    std::vector<std::string> availableMeshes;
     
 public:
     /** Registers a loaded resource in the asset manager. Used internally by the engine, not meant to be called manually */
@@ -63,7 +67,7 @@ public:
      * @param unique Whether it should load a unique copy.
      * @return The mesh object.
      */
-    BaseMesh* LoadMesh(const std::string& meshPath, bool unique = false);
+    BaseMesh* LoadMesh(std::string meshPath, bool unique = false);
 
     /**
      * Loads a texture from an image file.
@@ -84,4 +88,6 @@ public:
      * @return The shaders.
      */
     std::vector<Shader*> GetAllLoadedShaders() { return allShaders; }
+    
+    std::vector<std::string> FetchAvailableMeshes();
 };

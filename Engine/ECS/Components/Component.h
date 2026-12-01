@@ -24,6 +24,9 @@ public:
     
     template<typename T>
     static std::string GetComponentName();
+    
+    template<typename T>
+    static void AttemptDrawComponentGUI(Entity entity);
 };
 
 template <typename T>
@@ -37,4 +40,31 @@ std::string Component::GetComponentName()
 {
     std::string name = typeid(T).name();
     return name.substr(name.find(' ') + 1);
+}
+
+template <typename T>
+void Component::AttemptDrawComponentGUI(Entity entity)
+{
+    // I would've loved to make this function just a helper function for the EngineUI class, but I could not for the 
+    // life of me get it to compile properly for some reason so it goes here instead :)
+    ComponentManager* c = MouseEngineContext::GetInstance()->Components;
+    if (!c->HasComponent<T>(entity))
+        return;
+    
+    T& comp = c->GetComponent<T>(entity);
+    if (ImGui::TreeNode(Component::GetComponentName<T>().c_str()))
+    {
+        if constexpr (requires { comp.OnImGui(); })
+        {
+            comp.OnImGui();
+        }
+        else
+        {
+            ImGui::Indent(); ImGui::Indent();
+            ImGui::TextDisabled("This component has no editable values!");
+            ImGui::Unindent(); ImGui::Unindent();
+        }
+        
+        ImGui::TreePop();
+    }
 }

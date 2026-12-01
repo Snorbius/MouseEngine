@@ -19,4 +19,6 @@ struct NewMeshComponent: Component, ISerializable
 
     BaseMesh* mesh = nullptr;
     Material* material = nullptr;
+    
+    void OnImGui();
 };

@@ -40,4 +40,6 @@ public:
     /** Sets this camera to the currently active one */
     void MakeActive();
     std::string FetchSaveInfo() override;
+    
+    void OnImGui();
 };

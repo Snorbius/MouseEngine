@@ -3,6 +3,7 @@
 #include "../AssetManager.h"
 #include "../MouseEngineContext.h"
 #include "../Texture.h"
+#include "../BaseMesh.h"
 
 Material* Material::fallbackMaterial;
 
@@ -107,4 +108,26 @@ void Material::CleanUp()
         delete fallbackMaterial->shader;
     
     delete fallbackMaterial;
+}
+
+std::vector<std::string> Material::GetAvailableMaterials(bool force)
+{
+    static std::vector<std::string> availableMaterials;
+    
+    if (!availableMaterials.empty() && !force)
+        return availableMaterials;
+    
+    if (!std::filesystem::exists(MATERIAL_PATH))
+        return {};
+    
+    const std::filesystem::path meshDirectory(MATERIAL_PATH);
+    
+    for (auto const& entry : std::filesystem::directory_iterator(meshDirectory))
+    {
+        std::string name = entry.path().string();
+        std::ranges::replace(name, '\\', '/');
+        availableMaterials.push_back(name);
+    }
+    
+    return availableMaterials;
 }

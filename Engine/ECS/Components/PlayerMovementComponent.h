@@ -16,4 +16,5 @@ public:
     
     void Process(float deltaTime);
     std::string FetchSaveInfo() override;
+    void OnImGui();
 };

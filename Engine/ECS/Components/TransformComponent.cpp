@@ -1,6 +1,7 @@
 ﻿#include "TransformComponent.h"
 
 #include <glm/gtc/quaternion.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 TransformComponent::TransformComponent(glm::vec3 pos, glm::vec3 rot, glm::vec3 scale)
 {
@@ -89,4 +90,24 @@ std::string TransformComponent::FetchSaveInfo()
                        position.x, position.y, position.z,
                        rotation.x, rotation.y, rotation.z,
                        scale.x, scale.y, scale.z);
+}
+
+void TransformComponent::OnImGui()
+{
+    bool dirty = false;
+    
+    if (ImGui::DragFloat3("Position", glm::value_ptr(position)))
+        dirty = true;
+    
+    if (ImGui::DragFloat3("Rotation", glm::value_ptr(rotation)))
+        dirty = true;
+    
+    if (ImGui::DragFloat3("Scale", glm::value_ptr(scale)))
+        dirty = true;
+    
+    if (dirty)
+    {
+        UpdateData();
+        UpdateAxisVectors();
+    }
 }

@@ -56,8 +56,11 @@ void AssetManager::RegisterShader(Shader* shader)
     allShaders.push_back(shader);
 }
 
-BaseMesh* AssetManager::LoadMesh(const std::string& meshPath, bool unique)
+BaseMesh* AssetManager::LoadMesh(std::string meshPath, bool unique)
 {
+    if (!meshPath.starts_with(MESH_FOLDER_PATH))
+        meshPath = std::format("{}/{}", MESH_FOLDER_PATH, meshPath);
+    
     if (!unique && loadedMeshes.contains(meshPath))
         return loadedMeshes[meshPath];
     
@@ -66,6 +69,7 @@ BaseMesh* AssetManager::LoadMesh(const std::string& meshPath, bool unique)
         loadedMeshes[meshPath] = mesh;
     
     mesh->meshPath = meshPath;
+    mesh->meshObj = meshPath.substr(meshPath.find_last_of('/') + 1);
     
     return mesh;
 }
@@ -80,4 +84,24 @@ Texture* AssetManager::LoadTexture(const std::string& texturePath, bool unique)
         loadedTextures[texturePath] = texture;
     
     return texture;
+}
+
+std::vector<std::string> AssetManager::FetchAvailableMeshes()
+{
+    if (!availableMeshes.empty())
+        return availableMeshes;
+    
+    if (!std::filesystem::exists(MESH_FOLDER_PATH))
+        return {};
+    
+    const std::filesystem::path meshDirectory(MESH_FOLDER_PATH);
+
+    for (auto const& entry : std::filesystem::directory_iterator(meshDirectory))
+    {
+        std::string name = entry.path().string();
+        name = name.substr(name.find_last_of('\\') + 1);
+        availableMeshes.push_back(name);
+    }
+    
+    return availableMeshes;
 }

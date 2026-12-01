@@ -23,6 +23,7 @@ protected:
 public:
     std::string meshName;
     std::string meshPath = "unknown";
+    std::string meshObj = "unkown";
     
     /** Whether to use indices for rendering */
     bool useEbo = false;

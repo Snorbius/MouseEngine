@@ -67,3 +67,8 @@ std::string PlayerMovementComponent::FetchSaveInfo()
 {
     return std::to_string(moveSpeed);
 }
+
+void PlayerMovementComponent::OnImGui()
+{
+    ImGui::DragFloat("Move Speed", &moveSpeed);
+}

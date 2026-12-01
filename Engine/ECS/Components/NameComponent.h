@@ -15,4 +15,5 @@ public:
     std::string name;
     
     std::string FetchSaveInfo() override;
+    void OnImGui();
 };

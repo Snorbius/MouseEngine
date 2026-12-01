@@ -1,16 +1,16 @@
 ﻿#pragma once
 #include "Resource.h"
 
+#define MATERIAL_PATH "Engine/Content/Materials"
+
 class Texture;
 class Shader;
-
-
-
 
 class Material: public Resource
 {
 private:
     static Material* fallbackMaterial;
+    // static std::vector<std::string> availableMaterials;
     
 public:
     Shader* shader;
@@ -25,4 +25,5 @@ public:
     
     static Material* GetFallbackMaterial();
     static void CleanUp();
+    static std::vector<std::string> GetAvailableMaterials(bool force = false);
 };
