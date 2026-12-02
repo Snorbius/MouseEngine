@@ -197,6 +197,26 @@ void Scene::SaveScene()
     SaveToFile(resourcePath);
 }
 
+Entity Scene::AddEntityToScene()
+{
+    return AddEntityToScene(MouseEngineContext::GetInstance()->Entities->CreateEntity());
+}
+
+Entity Scene::AddEntityToScene(Entity entity)
+{
+    sceneEntities.push_back(entity);
+    return entity;
+}
+
+void Scene::RemoveEntityFromScene(Entity entity)
+{
+    auto index = std::ranges::find(sceneEntities, entity);
+    if (index != sceneEntities.end())
+        sceneEntities.erase(index);
+    
+    MouseEngineContext::GetInstance()->Entities->RemoveEntity(entity);
+}
+
 std::string Scene::CreateScene(std::string name)
 {
     std::string fullPath = std::format("{}/{}.scene", SCENE_FOLDER_PATH, name);

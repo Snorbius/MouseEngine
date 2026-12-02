@@ -11,6 +11,7 @@
 #include "../ECS/Components/NewMeshComponent.h"
 #include "../ECS/Components/PlayerMovementComponent.h"
 #include "../ECS/Components/TransformComponent.h"
+#include "../Resources/Scene.h"
 
 EngineUI::EngineUI()
 {
@@ -30,12 +31,14 @@ void EngineUI::DrawHierarchy()
 {
     ImGui::Begin("Entity Hierarchy");
     
-    std::vector<Entity> entities = EngineContext->Entities->GetAllEntities();
+    std::vector<Entity> entities = EngineContext->ActiveScene->GetSceneEntities();
     
     ComponentManager* c = EngineContext->Components;
 
     if (ImGui::Button("Add New Entity"))
-        EngineContext->Entities->CreateEntity();
+        EngineContext->ActiveScene->AddEntityToScene();
+    
+    ImGui::Spacing(); ImGui::Spacing(); ImGui::Spacing();
     
     for (Entity entity : entities)
     {
@@ -48,7 +51,7 @@ void EngineUI::DrawHierarchy()
         if (ImGui::BeginPopupContextItem())
         {
             if (ImGui::Button("Delete entity"))
-                EngineContext->Entities->RemoveEntity(entity);
+                EngineContext->ActiveScene->RemoveEntityFromScene(entity);
             
             ImGui::EndPopup();
         }
@@ -57,6 +60,29 @@ void EngineUI::DrawHierarchy()
             continue;
         
         ImGui::Indent();
+        
+        if (ImGui::BeginCombo("Add component", "---"))
+        {
+            if (ImGui::Selectable(Component::GetComponentName<NameComponent>().c_str()))
+                c->AddComponent<NameComponent>(selectedEntity);
+            
+            if (ImGui::Selectable(Component::GetComponentName<TransformComponent>().c_str()))
+                c->AddComponent<TransformComponent>(selectedEntity);
+            
+            if (ImGui::Selectable(Component::GetComponentName<NewMeshComponent>().c_str()))
+                c->AddComponent<NewMeshComponent>(selectedEntity);
+            
+            if (ImGui::Selectable(Component::GetComponentName<CameraComponent>().c_str()))
+                c->AddComponent<CameraComponent>(selectedEntity);
+            
+            if (ImGui::Selectable(Component::GetComponentName<CameraMovementComponent>().c_str()))
+                c->AddComponent<CameraMovementComponent>(selectedEntity);
+            
+            if (ImGui::Selectable(Component::GetComponentName<PlayerMovementComponent>().c_str()))
+                c->AddComponent<PlayerMovementComponent>(selectedEntity);
+            
+            ImGui::EndCombo();
+        }
         
         Component::AttemptDrawComponentGUI<NameComponent>(entity);
         Component::AttemptDrawComponentGUI<TransformComponent>(entity);

@@ -35,6 +35,10 @@ public:
     std::string GetResourceFileEnding() override { return "scene"; }
     void SaveToFile(std::string path) override;
     void SaveScene();
+    Entity AddEntityToScene();
+    Entity AddEntityToScene(Entity entity);
+    void RemoveEntityFromScene(Entity entity);
+    std::vector<Entity> GetSceneEntities() { return sceneEntities; }
 
     static std::string CreateScene(std::string name);
 };

@@ -67,4 +67,11 @@ void Component::AttemptDrawComponentGUI(Entity entity)
         
         ImGui::TreePop();
     }
+    if (ImGui::BeginPopupContextItem(Component::GetComponentName<T>().c_str()))
+    {
+        if (ImGui::Button("Remove Component"))
+            c->RemoveComponent<T>(entity);
+            
+        ImGui::EndPopup();
+    }
 }
