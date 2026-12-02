@@ -28,14 +28,15 @@ EngineUI::~EngineUI()
 
 void EngineUI::DrawHierarchy()
 {
-
-    
     ImGui::Begin("Entity Hierarchy");
     
     std::vector<Entity> entities = EngineContext->Entities->GetAllEntities();
     
     ComponentManager* c = EngineContext->Components;
 
+    if (ImGui::Button("Add New Entity"))
+        EngineContext->Entities->CreateEntity();
+    
     for (Entity entity : entities)
     {
         std::string label = "Entity " + std::to_string(entity);
@@ -44,6 +45,13 @@ void EngineUI::DrawHierarchy()
             
         if (ImGui::Button(label.c_str()))
             selectedEntity = entity == selectedEntity ? 0 : entity;
+        if (ImGui::BeginPopupContextItem())
+        {
+            if (ImGui::Button("Delete entity"))
+                EngineContext->Entities->RemoveEntity(entity);
+            
+            ImGui::EndPopup();
+        }
         
         if (entity != selectedEntity)
             continue;

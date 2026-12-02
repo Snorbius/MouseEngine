@@ -103,6 +103,8 @@ public:
      */
     template<typename T>
     std::vector<T>& GetAllComponentsOfType();
+    
+    void RemoveAllComponentsFromEntity(Entity entity);
 };
 
 template <typename T>

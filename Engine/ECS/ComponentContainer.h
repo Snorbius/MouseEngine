@@ -8,7 +8,11 @@
 #include "EntityManager.h"
 #include "../LogManager.h"
 
-class BaseComponentContainer{};
+class BaseComponentContainer
+{
+public:
+    virtual void RemoveComponent(Entity entity) = 0;
+};
 
 template <typename T>
 class ComponentContainer: public BaseComponentContainer
@@ -25,7 +29,7 @@ public:
     T& AddComponent(Entity entity, T component);
     bool TryGetComponent(Entity entity, T& component);
     T& GetComponent(Entity entity);
-    void RemoveComponent(Entity entity);
+    void RemoveComponent(Entity entity) override;
     std::vector<Entity> FilterEntities(const std::vector<Entity>& entities) const;
 };
 

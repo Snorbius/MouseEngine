@@ -46,8 +46,6 @@ private:
     GLFWwindow* contextWindow = nullptr;
     bool wireframe = false;
     
-    Scene* ActiveScene = nullptr;
-    
     std::vector<BaseSystem*> processSystems;
     
     bool InitialiseGLFW();
@@ -77,6 +75,8 @@ public:
     BaseRenderer* Renderer;
     ComponentManager* Components;
     EntityManager* Entities;
+    
+    Scene* ActiveScene = nullptr;
     
     /** Starts the full engine loop */
     void EngineLoop();

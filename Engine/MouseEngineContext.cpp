@@ -15,6 +15,7 @@
 #include "ECS/ComponentManager.h"
 #include "ECS/Components/CameraComponent.h"
 #include "ECS/Components/CameraMovementComponent.h"
+#include "ECS/Components/NameComponent.h"
 #include "ECS/Components/NewMeshComponent.h"
 #include "ECS/Components/PlayerMovementComponent.h"
 #include "ECS/Components/TransformComponent.h"
@@ -197,7 +198,14 @@ void MouseEngineContext::EngineLoop()
     Input->SetMouseCaptured(true);
     Input->SetMouseVisibility(false);
     
-    Entity camera = Components->FilterEntities<CameraComponent>(Entities->GetAllEntities())[0];
+    // TODO: Only use this when in-engine not in-game
+    Entity camera = Entities->CreateEntity();
+    Components->AddComponent<PlayerMovementComponent>(camera);
+    Components->AddComponent<CameraMovementComponent>(camera);
+    Components->AddComponent<CameraComponent>(camera);
+    Components->AddComponent<TransformComponent>(camera).SetPosition({0, 5, 25});
+    Components->GetComponent<TransformComponent>(camera).SetRotation({0, -90, 0});
+    Components->AddComponent<NameComponent>(camera).name = "Editor Camera";
     
     PlayerSystem ps;
     
@@ -242,7 +250,7 @@ void MouseEngineContext::LoadScene(const std::string& scenePath)
         return;
     
     Scene* newScene = Scene::LoadResource<Scene>(scenePath);
-    if (newScene == nullptr)
+    if (newScene == nullptr || ActiveScene == newScene)
         return;
     
     if (ActiveScene != nullptr)

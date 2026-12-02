@@ -10,7 +10,14 @@
 
 Scene::~Scene()
 {
+#if AUTO_SAVE_ON_CLOSE
+    SaveScene();
+#endif
     
+    EntityManager* e = MouseEngineContext::GetInstance()->Entities;
+    
+    for (Entity entity : sceneEntities)
+        e->RemoveEntity(entity);
 }
 
 std::vector<std::string> Scene::GetComponentParameters(std::string line)
@@ -124,6 +131,9 @@ void Scene::LoadEntities()
         }
     }
     
+    if (currentEntity != 0)
+        sceneEntities.push_back(currentEntity);
+    
     file.close();
 }
 
@@ -180,4 +190,32 @@ void Scene::SaveToFile(std::string path)
     }
     
     saveFile.close();
+}
+
+void Scene::SaveScene()
+{
+    SaveToFile(resourcePath);
+}
+
+std::string Scene::CreateScene(std::string name)
+{
+    std::string fullPath = std::format("{}/{}.scene", SCENE_FOLDER_PATH, name);
+    
+    if (std::filesystem::exists(fullPath))
+    {
+        print_warning(std::format("Scene with name {} already exists.", name));
+        return CreateScene(name += "_copy");
+    }
+    
+    std::ofstream file(fullPath);
+    
+    if (!file.is_open())
+    {
+        print_warning(std::format("Could not open file {}.", fullPath));
+        return "";
+    }
+    
+    file.close();
+    
+    return fullPath; // We only create the empty scene file here, no actual scene loading happens.
 }

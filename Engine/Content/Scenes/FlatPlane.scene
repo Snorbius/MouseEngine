@@ -1,20 +1,23 @@
 Scene
 
 [Entity]
+NameComponent(Cube)
 TransformComponent(0, 2, 0, 0, 0, 0, 1, 1, 1)
-NewMeshComponent(cube.obj, Engine/Content/Materials/Basic.material)
+NewMeshComponent(Engine/Content/Meshes/cube.obj, Engine/Content/Materials/Basic.material)
 
 [Entity]
+NameComponent(Ground)
 TransformComponent(0, 0, 0, 0, 0, 0, 40, 0.5, 40)
-NewMeshComponent(cube.obj, Engine/Content/Materials/White.material)
+NewMeshComponent(Engine/Content/Meshes/cube.obj, Engine/Content/Materials/White.material)
 
 [Entity]
-TransformComponent(0, 5, 25, 0, -90, 0, 1, 1, 1)
+NameComponent(Player)
+TransformComponent(-0.1561115, 6.981814, 27.870989, -3.365629, -86.30376, 0, 1, 1, 1)
 CameraComponent()
 CameraMovementComponent()
 PlayerMovementComponent(15.000000)
-NameComponent(Player)
 
 [Entity]
+NameComponent(Cirno)
 TransformComponent(0, 3, 5, 0, 0, 0, 1, 1, 1)
-NewMeshComponent(cirno.obj, Engine/Content/Materials/UnlitCirno.material)
+NewMeshComponent(Engine/Content/Meshes/cirno.obj, Engine/Content/Materials/UnlitCirno.material)

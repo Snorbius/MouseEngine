@@ -3,6 +3,9 @@
 #include "../ECS/EntityManager.h"
 #include "../ECS/Components/Component.h"
 
+#define SCENE_FOLDER_PATH "Engine/Content/Scenes"
+#define AUTO_SAVE_ON_CLOSE true
+
 class MeshComponent;
 
 class Scene: public Resource
@@ -31,6 +34,9 @@ public:
     std::string GetResourceIdentifier() override { return "Scene"; }
     std::string GetResourceFileEnding() override { return "scene"; }
     void SaveToFile(std::string path) override;
+    void SaveScene();
+
+    static std::string CreateScene(std::string name);
 };
 
 template <typename T>

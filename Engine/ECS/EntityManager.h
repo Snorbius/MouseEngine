@@ -11,5 +11,6 @@ private:
     
 public:
     Entity CreateEntity();
+    void RemoveEntity(Entity entity);
     std::vector<Entity> GetAllEntities() { return existingEntities; }
 };
