@@ -67,22 +67,22 @@ void EngineUI::DrawHierarchy()
         
         if (ImGui::BeginCombo("Add component", "---"))
         {
-            if (ImGui::Selectable(Component::GetComponentName<NameComponent>().c_str()))
+            if (!c->HasComponent<NameComponent>(selectedEntity) && ImGui::Selectable(Component::GetComponentName<NameComponent>().c_str()))
                 c->AddComponent<NameComponent>(selectedEntity);
             
-            if (ImGui::Selectable(Component::GetComponentName<TransformComponent>().c_str()))
+            if (!c->HasComponent<TransformComponent>(selectedEntity) && ImGui::Selectable(Component::GetComponentName<TransformComponent>().c_str()))
                 c->AddComponent<TransformComponent>(selectedEntity);
             
-            if (ImGui::Selectable(Component::GetComponentName<NewMeshComponent>().c_str()))
+            if (!c->HasComponent<NewMeshComponent>(selectedEntity) && ImGui::Selectable(Component::GetComponentName<NewMeshComponent>().c_str()))
                 c->AddComponent<NewMeshComponent>(selectedEntity);
             
-            if (ImGui::Selectable(Component::GetComponentName<CameraComponent>().c_str()))
+            if (!c->HasComponent<CameraComponent>(selectedEntity) && ImGui::Selectable(Component::GetComponentName<CameraComponent>().c_str()))
                 c->AddComponent<CameraComponent>(selectedEntity);
             
-            if (ImGui::Selectable(Component::GetComponentName<CameraMovementComponent>().c_str()))
+            if (!c->HasComponent<CameraMovementComponent>(selectedEntity) && ImGui::Selectable(Component::GetComponentName<CameraMovementComponent>().c_str()))
                 c->AddComponent<CameraMovementComponent>(selectedEntity);
             
-            if (ImGui::Selectable(Component::GetComponentName<PlayerMovementComponent>().c_str()))
+            if (!c->HasComponent<PlayerMovementComponent>(selectedEntity) && ImGui::Selectable(Component::GetComponentName<PlayerMovementComponent>().c_str()))
                 c->AddComponent<PlayerMovementComponent>(selectedEntity);
             
             ImGui::EndCombo();
