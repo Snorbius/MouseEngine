@@ -20,6 +20,7 @@ private:
     MaterialCreator* materialWindow;
     
     Entity selectedEntity = 0;
+    bool onlySceneEntities = true;
     
     void DrawHierarchy();
     

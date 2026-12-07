@@ -4,9 +4,28 @@
 #include "MeshLoader.h"
 #include "Texture.h"
 #include "Resources/Material.h"
+#include "Resources/Scene.h"
 
 AssetManager::~AssetManager()
 {
+    auto tempMap = loadedResources;
+    for (auto& [key, value] : tempMap) // Scenes need to be deleted first for proper saving
+    {
+        if (value == nullptr)
+            continue;
+        Scene* scene = dynamic_cast<Scene*>(value);
+        if (scene != nullptr)
+            delete loadedResources[key];
+    }
+    
+    tempMap = loadedResources;
+    for (auto& [key, value] : tempMap)
+    {
+        if (value != nullptr)
+            delete loadedResources[key];
+    }
+    loadedResources.clear();
+    
     for (const std::pair<const ShaderStruct, Shader*>& shader : loadedShaders)
         if (shader.second != nullptr)
             delete shader.second;
@@ -22,11 +41,10 @@ AssetManager::~AssetManager()
             delete texture.second;
     loadedTextures.clear();
 
-    for (std::pair<const std::string, Resource*>& resource : loadedResources)
-        if (resource.second != nullptr)
-            delete resource.second;
-    loadedResources.clear();
-    
+    // for (std::pair<const std::string, Resource*>& resource : loadedResources)
+    //     if (resource.second != nullptr)
+    //         delete resource.second;
+
     Material::CleanUp();
 }
 

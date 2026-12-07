@@ -84,6 +84,12 @@ void BaseRenderer::ClearEntireScreen()
 
 void BaseRenderer::RenderComponents(const glm::mat4& view, const glm::mat4& projection)
 {
+    for (Shader*& shader : EngineContext->Assets->GetAllLoadedShaders())
+    {
+        shader->SetUniform("u_view", view);
+        shader->SetUniform("u_projection", projection);
+    }
+    
     for (Entity entity : entitiesToRender)
     {
         TransformComponent& transform = EngineContext->Components->GetComponent<TransformComponent>(entity);
@@ -91,9 +97,6 @@ void BaseRenderer::RenderComponents(const glm::mat4& view, const glm::mat4& proj
         Material* material = mesh.material;
         
         material->Use();
-        material->shader->SetUniform("u_view", view);
-        material->shader->SetUniform("u_projection", projection);
-        
         material->shader->SetUniform("u_transform", transform.GetTransformMatrix());
         if (mesh.mesh != nullptr)
             mesh.mesh->Render(material->shader);

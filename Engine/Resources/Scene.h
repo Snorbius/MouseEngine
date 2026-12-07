@@ -47,7 +47,6 @@ template <typename T>
 std::string Scene::GetSerializedData(Entity entity)
 {
     T& comp = MouseEngineContext::GetInstance()->Components->GetComponent<T>(entity);
-            
     std::string compName = Component::GetComponentName<T>();
     std::string data = comp.FetchSaveInfo();
     std::string fileData = std::format("{}({})", compName, data);

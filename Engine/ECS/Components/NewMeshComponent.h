@@ -13,11 +13,16 @@ struct NewMeshComponent: Component, ISerializable
     {
         if (this->material == nullptr)
             this->material = Material::GetFallbackMaterial();
+        
+        defaultMaterial = material;
+        defaultMesh = mesh;
     }
 
     std::string FetchSaveInfo() override;
 
+    BaseMesh* defaultMesh;
     BaseMesh* mesh = nullptr;
+    Material* defaultMaterial;
     Material* material = nullptr;
     
     void OnImGui();

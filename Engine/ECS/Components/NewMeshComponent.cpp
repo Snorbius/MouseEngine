@@ -51,6 +51,11 @@ void NewMeshComponent::OnImGui()
         preview = preview.substr(preview.find_last_of('/') + 1);
     }
     
+    if (ImGui::Button("R"))
+    {
+        material = defaultMaterial;   
+    } 
+    ImGui::SameLine();
     if (ImGui::BeginCombo("Material", preview.c_str()))
     {
         for (int i = 0; i < materials.size(); ++i)

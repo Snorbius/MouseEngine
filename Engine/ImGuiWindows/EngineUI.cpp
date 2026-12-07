@@ -31,10 +31,14 @@ void EngineUI::DrawHierarchy()
 {
     ImGui::Begin("Entity Hierarchy");
     
-    std::vector<Entity> entities = EngineContext->ActiveScene->GetSceneEntities();
-    
     ComponentManager* c = EngineContext->Components;
 
+    ImGui::Checkbox("Display only scene entities", &onlySceneEntities);
+    
+    std::vector<Entity> entities = onlySceneEntities ? 
+                                    EngineContext->ActiveScene->GetSceneEntities() : 
+                                    EngineContext->Entities->GetAllEntities();
+    
     if (ImGui::Button("Add New Entity"))
         EngineContext->ActiveScene->AddEntityToScene();
     
@@ -92,11 +96,6 @@ void EngineUI::DrawHierarchy()
         Component::AttemptDrawComponentGUI<PlayerMovementComponent>(entity);
         
         ImGui::Unindent();
-        // if (c->HasComponent<TransformComponent>(entity))
-        // {
-        //     TransformComponent& trans = c->GetComponent<TransformComponent>(entity);
-        //     // if constexpr (requires {trans.OnImGui();})
-        // }
     }
     
     ImGui::End();

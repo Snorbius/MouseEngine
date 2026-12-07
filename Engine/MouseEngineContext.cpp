@@ -232,6 +232,8 @@ void MouseEngineContext::EngineLoop()
         
         glfwPollEvents();
     }
+    
+    delete engineContextInstance;
 }
 
 void MouseEngineContext::RegisterForProcess(BaseSystem* system)
