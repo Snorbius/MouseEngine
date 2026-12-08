@@ -16,6 +16,9 @@ public:
     ~AssetManager();
     
 private:
+    float assetReloadCooldown = 3.0f;
+    float lastFullReload = 0.0f;
+    
     std::map<ShaderStruct, Shader*> loadedShaders;
     std::map<std::string, BaseMesh*> loadedMeshes;
     std::map<std::string, Texture*> loadedTextures;
@@ -109,4 +112,6 @@ public:
      * Reloads every shader whose files have been changed.
      */
     void ReloadShaders();
+    
+    void Update();
 };

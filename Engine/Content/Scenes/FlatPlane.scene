@@ -12,7 +12,7 @@ NewMeshComponent(Engine/Content/Meshes/cube.obj, Engine/Content/Materials/White.
 
 [Entity]
 NameComponent(Player)
-TransformComponent(3.323717, -4.256921, -25.753798, -14.451734, -88.67076, 0, 1, 1, 1)
+TransformComponent(4.299606, -15.43844, -53.807846, -20.493313, -97.21453, 0, 1, 1, 1)
 CameraComponent()
 CameraMovementComponent()
 PlayerMovementComponent(15.000000)

@@ -166,6 +166,7 @@ void MouseEngineContext::HandleProcess()
     Time->Update();
     float deltaTime = Time->GetWorldDeltaTimef();
     Input->Update(deltaTime);
+    Assets->Update();
 
     for (BaseSystem*& system : processSystems)
         system->Process(deltaTime);

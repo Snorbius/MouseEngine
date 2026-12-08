@@ -3,6 +3,7 @@
 #include "BaseMesh.h"
 #include "MeshLoader.h"
 #include "Texture.h"
+#include "TimeManager.h"
 #include "Resources/Material.h"
 #include "Resources/Scene.h"
 
@@ -140,4 +141,19 @@ void AssetManager::ReloadShaders()
 {
     for (std::pair<const ShaderStruct, Shader*>& shader : loadedShaders)
         shader.second->ReloadShader();
+}
+
+void AssetManager::Update()
+{
+    if (assetReloadCooldown <= 0.0f)
+        return;
+    
+    float currentTime = MouseEngineContext::GetInstance()->Time->GetTotalElapsedTimef();
+    if (currentTime - lastFullReload >= assetReloadCooldown)
+    {
+        lastFullReload = currentTime;
+        ReloadMeshes();
+        ReloadShaders();
+        ReloadTextures();
+    }
 }
