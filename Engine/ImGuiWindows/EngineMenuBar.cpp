@@ -19,7 +19,8 @@ EngineMenuBar::EngineMenuBar(EngineUI* root)
 void EngineMenuBar::FetchAvailableScenes()
 {
     availableScenes.clear();
-    const std::filesystem::path sceneDirectory("Engine/Content/Scenes");
+    availableSnapshots.clear();
+    const std::filesystem::path sceneDirectory(SCENE_FOLDER_PATH);
 
     for (auto const& entry : std::filesystem::directory_iterator(sceneDirectory))
     {
@@ -41,6 +42,32 @@ void EngineMenuBar::FetchAvailableScenes()
         }
         
         availableScenes.emplace_back(sceneName, sceneName);
+        
+        file.close();
+    }
+    
+    const std::filesystem::path snapshotDirectory(SCENE_SNAPSHOTS_FOLDER);
+
+    for (auto const& entry : std::filesystem::directory_iterator(snapshotDirectory))
+    {
+        std::fstream file(entry.path());
+            
+        if (!file.is_open())
+            continue;
+        
+        std::string line;
+        std::string sceneName = entry.path().string();
+        std::ranges::replace(sceneName, '\\', '/');
+        while (std::getline(file, line))
+        {
+            if (line.starts_with("sceneName"))
+            {
+                size_t index = line.find(':');
+                sceneName = line.substr(index + 1);
+            }
+        }
+        
+        availableSnapshots.emplace_back(sceneName);
         
         file.close();
     }
@@ -86,6 +113,45 @@ void EngineMenuBar::Draw()
                     {
                         MouseEngineContext::GetInstance()->LoadScene(scene.second);
                     }
+                }
+                
+                ImGui::EndMenu();
+            }
+            
+            if (ImGui::BeginMenu("Snapshot"))
+            {
+                if (ImGui::MenuItem("Save Snapshot"))
+                {
+                    MouseEngineContext::GetInstance()->ActiveScene->SaveSnapshot();
+                }
+                
+                if (ImGui::BeginMenu("Load Snapshot"))
+                {
+                    if (ImGui::MenuItem("Refresh"))
+                    {
+                        FetchAvailableScenes();
+                    }
+                    
+                    for (const std::string& snapshot : availableSnapshots)
+                    {
+                        std::string name = snapshot.substr(snapshot.find_last_of('/') + 1);
+                        if (ImGui::MenuItem(name.c_str()))
+                        {
+                            MouseEngineContext::GetInstance()->ActiveScene->LoadSnapshot(snapshot);
+                        }
+                    }
+                    
+                    if (ImGui::MenuItem("Clear snapshots"))
+                    {
+                        const std::filesystem::path snapshotDirectory(SCENE_SNAPSHOTS_FOLDER);
+
+                        for (auto const& entry : std::filesystem::directory_iterator(snapshotDirectory))
+                            std::filesystem::remove(entry);
+                        
+                        availableSnapshots.clear();
+                    }
+                    
+                    ImGui::EndMenu();
                 }
                 
                 ImGui::EndMenu();

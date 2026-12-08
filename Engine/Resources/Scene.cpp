@@ -64,6 +64,12 @@ void Scene::LoadEntities()
         return;
     }
         
+    EntityManager* e = MouseEngineContext::GetInstance()->Entities;
+    
+    for (Entity entity : sceneEntities)
+        e->RemoveEntity(entity);
+    sceneEntities.clear();
+    
     std::string line;
     Entity currentEntity = 0;
     bool componentMode = false;
@@ -139,8 +145,8 @@ void Scene::LoadEntities()
 
 void Scene::InitializeResource()
 {
-    if (values.contains("sceneName"))
-        sceneName = values["sceneName"][0];
+    sceneName = resourcePath.substr(resourcePath.find_last_of('/') + 1);
+    sceneName = sceneName.substr(0, sceneName.find_last_of(".scene") - std::string(".scene").length() + 1);
     
     LoadEntities();
     
@@ -197,6 +203,23 @@ void Scene::SaveScene()
     SaveToFile(resourcePath);
 }
 
+void Scene::SaveSnapshot()
+{
+    if (!std::filesystem::exists(SCENE_SNAPSHOTS_FOLDER))
+    {
+        if (!std::filesystem::create_directory(SCENE_SNAPSHOTS_FOLDER))
+        {
+            print_warning(std::format("Could not find or create directory {}, unable to save snapshot", SCENE_SNAPSHOTS_FOLDER));
+            return;
+        }
+    }
+    
+    std::string timestamp = std::format("_{:%Y_%m_%d_%H_%M_%S}", std::chrono::system_clock::now());
+    
+    std::string path = std::format("{}/{}", SCENE_SNAPSHOTS_FOLDER, sceneName + timestamp);
+    SaveToFile(path);
+}
+
 Entity Scene::AddEntityToScene()
 {
     return AddEntityToScene(MouseEngineContext::GetInstance()->Entities->CreateEntity());
@@ -215,6 +238,18 @@ void Scene::RemoveEntityFromScene(Entity entity)
         sceneEntities.erase(index);
     
     MouseEngineContext::GetInstance()->Entities->RemoveEntity(entity);
+}
+
+void Scene::LoadSnapshot(const std::string& path)
+{
+    std::string oldResourcePath = resourcePath;
+    std::string oldSceneName = sceneName;
+    
+    resourcePath = path;
+    InitializeResource();
+    
+    resourcePath = oldResourcePath;
+    sceneName = oldSceneName;
 }
 
 std::string Scene::CreateScene(std::string name)

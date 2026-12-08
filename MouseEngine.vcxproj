@@ -258,6 +258,7 @@
     <Content Include="Engine\imgui-docking\LICENSE.txt" />
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="Engine\Content\Scenes\Snapshots\" />
     <Folder Include="Engine\Temporary\" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

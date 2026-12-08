@@ -4,7 +4,8 @@
 #include "../ECS/Components/Component.h"
 
 #define SCENE_FOLDER_PATH "Engine/Content/Scenes"
-#define AUTO_SAVE_ON_CLOSE true
+#define SCENE_SNAPSHOTS_FOLDER "Engine/Content/Scenes/Snapshots"
+#define AUTO_SAVE_ON_CLOSE false
 
 class MeshComponent;
 
@@ -35,10 +36,12 @@ public:
     std::string GetResourceFileEnding() override { return "scene"; }
     void SaveToFile(std::string path) override;
     void SaveScene();
+    void SaveSnapshot();
     Entity AddEntityToScene();
     Entity AddEntityToScene(Entity entity);
     void RemoveEntityFromScene(Entity entity);
     std::vector<Entity> GetSceneEntities() { return sceneEntities; }
+    void LoadSnapshot(const std::string& path);
 
     static std::string CreateScene(std::string name);
 };

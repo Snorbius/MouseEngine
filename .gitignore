@@ -852,3 +852,5 @@ FodyWeavers.xsd
 
 .idea/
 imgui.ini
+
+Engine/Content/Scenes/Snapshots/*
