@@ -88,6 +88,25 @@ public:
      * @return The shaders.
      */
     std::vector<Shader*> GetAllLoadedShaders() { return allShaders; }
-    
+
+    /**
+     * Fetches all available meshes within the folder specified by MESH_FOLDER_PATH.
+     * @return Vector of paths to the meshes.
+     */
     std::vector<std::string> FetchAvailableMeshes();
+
+    /**
+     * Reloads every texture whose image file has been changed.
+     */
+    void ReloadTextures();
+
+    /**
+     * Reloads every mesh whose mesh file has been changed.
+     */
+    void ReloadMeshes();
+
+    /**
+     * Reloads every shader whose files have been changed.
+     */
+    void ReloadShaders();
 };

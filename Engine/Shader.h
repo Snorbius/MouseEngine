@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include <filesystem>
 #include <string>
 #include <glad/glad.h>
 #include <glm/vec2.hpp>
@@ -33,6 +34,11 @@ public:
 private:
     unsigned int programId = 0;
     
+    std::string vertPath;
+    std::filesystem::file_time_type vertexModified;
+    std::string fragPath;
+    std::filesystem::file_time_type fragmentModified;
+    
     // <uniform_name, uniform_location>
     std::vector<std::tuple<std::string, int>> uniforms;
 
@@ -63,4 +69,9 @@ public:
     
     /** Binds the shader in the current gl context */
     void Use() const;
+
+    /**
+     * Reloads the shader based on the files used to initialize it.
+     */
+    void ReloadShader();
 };

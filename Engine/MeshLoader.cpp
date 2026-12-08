@@ -8,7 +8,7 @@
 #include "LogManager.h"
 #include "MeshBuilder.h"
 
-BaseMesh* MeshLoader::LoadMeshNaiveLoader(const std::string& meshPath)
+BaseMesh* MeshLoader::LoadMeshNaiveLoader(const std::string& meshPath, BaseMesh* meshToModify)
 {
     // Thank you, Martin, for showing the highly convenient extraction operator
     
@@ -121,9 +121,10 @@ BaseMesh* MeshLoader::LoadMeshNaiveLoader(const std::string& meshPath)
     
     file.close();
     
-    BaseMesh* mesh = new BaseMesh();
+    BaseMesh* mesh = meshToModify == nullptr ? new BaseMesh() : meshToModify;
     mesh->meshName = name;
     mesh->useEbo = true;
+    mesh->lastModified = std::filesystem::last_write_time(meshPath);
     mesh->UpdateVertexData(builder.BuildMesh());
     
     MouseLogs::print_debug_line(std::format("Loaded mesh \"{}\" with {} vertices and {} triangles.", mesh->meshName, builder.vertices.size(), builder.indices.size()));
@@ -131,7 +132,7 @@ BaseMesh* MeshLoader::LoadMeshNaiveLoader(const std::string& meshPath)
     return mesh;
 }
 
-BaseMesh* MeshLoader::LoadMeshExternalLoader(const std::string& meshPath)
+BaseMesh* MeshLoader::LoadMeshExternalLoader(const std::string& meshPath, BaseMesh* meshToModify)
 {
     objl::Loader loader;
     
@@ -154,9 +155,10 @@ BaseMesh* MeshLoader::LoadMeshExternalLoader(const std::string& meshPath)
     for (int i = 0; i < loader.LoadedIndices.size(); i += 3)
         builder.indices.emplace_back(loader.LoadedIndices[i + 0], loader.LoadedIndices[i + 1], loader.LoadedIndices[i + 2]);
     
-    BaseMesh* mesh = new BaseMesh();
+    BaseMesh* mesh = meshToModify == nullptr ? new BaseMesh() : meshToModify;
     mesh->useEbo = true;
     mesh->meshName = loader.LoadedMeshes[0].MeshName;
+    mesh->lastModified = std::filesystem::last_write_time(meshPath);
     
     BuiltMeshData data = builder.BuildMesh();
     mesh->UpdateVertexData(data.vertexData, data.indices);
@@ -164,11 +166,11 @@ BaseMesh* MeshLoader::LoadMeshExternalLoader(const std::string& meshPath)
     return mesh;
 }
 
-BaseMesh* MeshLoader::LoadMesh(const std::string& meshPath)
+BaseMesh* MeshLoader::LoadMesh(const std::string& meshPath, BaseMesh* meshToModify)
 {
 #if USE_NAIVE_LOADER
-    return LoadMeshNaiveLoader(meshPath);
+    return LoadMeshNaiveLoader(meshPath, meshToModify);
 #endif
     
-    return LoadMeshExternalLoader(meshPath);
+    return LoadMeshExternalLoader(meshPath, meshToModify);
 }

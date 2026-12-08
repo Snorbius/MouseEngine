@@ -4,6 +4,7 @@
 #include <glm/gtc/type_ptr.hpp>
 
 #include "LogManager.h"
+#include "MeshLoader.h"
 #include "Shader.h"
 
 void BaseMesh::UpdateVertexData(const float* data, int size)
@@ -91,6 +92,14 @@ BaseMesh::~BaseMesh()
         glDeleteBuffers(1, &vbo);
     if (ebo)
         glDeleteBuffers(1, &ebo);
+}
+
+void BaseMesh::ReloadMesh()
+{
+    if (lastModified == std::filesystem::last_write_time(meshPath))
+        return;
+    
+    MeshLoader::LoadMesh(meshPath, this);
 }
 
 void BaseMesh::Render(Shader* shader)

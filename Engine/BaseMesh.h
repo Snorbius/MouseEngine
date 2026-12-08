@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -24,6 +25,7 @@ public:
     std::string meshName;
     std::string meshPath = "unknown";
     std::string meshObj = "unkown";
+    std::filesystem::file_time_type lastModified;
     
     /** Whether to use indices for rendering */
     bool useEbo = false;
@@ -46,6 +48,11 @@ public:
     void UpdateVertexData(const float* vertexData, const int* indices, int dataSize, int indicesSize);
     void UpdateVertexData(const std::vector<float>& vertexData, const std::vector<int>& indices);
     void UpdateVertexData(const BuiltMeshData& data) { UpdateVertexData(data.vertexData, data.indices); }
+
+    /**
+     * Reloads the mesh from disk.
+     */
+    void ReloadMesh();
     
     void Render(Shader* shader) override;
 };

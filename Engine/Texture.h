@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include <filesystem>
 #include <string>
 
 class Texture
@@ -11,6 +12,8 @@ public:
     Texture(const std::string& imagePath);
     
 private:
+    std::string imagePath;
+    std::filesystem::file_time_type lastModified;
     unsigned int textureObject = 0;
     int channels = 0;
     int width = 0;
@@ -29,6 +32,11 @@ public:
      * @param imagePath The path to the image.
      */
     void LoadImage(const std::string& imagePath);
+
+    /**
+     * Reloads the image based on whatever image path it was last loaded with.
+     */
+    void ReloadTexture() { LoadImage(imagePath); }
     
     /** Binds the texture and makes it active. */
     void Use();

@@ -123,3 +123,21 @@ std::vector<std::string> AssetManager::FetchAvailableMeshes()
     
     return availableMeshes;
 }
+
+void AssetManager::ReloadTextures()
+{
+    for (std::pair<const std::string, Texture*>& texture : loadedTextures)
+        texture.second->ReloadTexture();
+}
+
+void AssetManager::ReloadMeshes()
+{
+    for (std::pair<const std::string, BaseMesh*>& mesh : loadedMeshes)
+        mesh.second->ReloadMesh();
+}
+
+void AssetManager::ReloadShaders()
+{
+    for (std::pair<const ShaderStruct, Shader*>& shader : loadedShaders)
+        shader.second->ReloadShader();
+}

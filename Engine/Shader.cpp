@@ -80,28 +80,41 @@ int Shader::Initialize(const std::string& vertexPath, const std::string& fragmen
     int result;
     char log[512];
     
+    if (!readAsSource)
+    {
+        vertPath = vertexPath;
+        fragPath = fragmentPath;
+        vertexModified = std::filesystem::last_write_time(vertexPath);
+        fragmentModified = std::filesystem::last_write_time(fragmentPath);
+    }
+    
     std::string vertexSource = readAsSource ? vertexPath : ReadFile(vertexPath);
     std::string fragmentSource = readAsSource ? fragmentPath : ReadFile(fragmentPath);
     unsigned int vertexShader = LoadShader(vertexSource.c_str(), GL_VERTEX_SHADER);
     unsigned int fragmentShader = LoadShader(fragmentSource.c_str(), GL_FRAGMENT_SHADER);
     
-    programId = glCreateProgram();
-    glAttachShader(programId, vertexShader);
-    glAttachShader(programId, fragmentShader);
-    glLinkProgram(programId);
+    unsigned int newProgramId = glCreateProgram();
+    glAttachShader(newProgramId, vertexShader);
+    glAttachShader(newProgramId, fragmentShader);
+    glLinkProgram(newProgramId);
     
-    glGetProgramiv(programId, GL_LINK_STATUS, &result);
+    glDetachShader(newProgramId, vertexShader);
+    glDeleteShader(vertexShader);
+    glDetachShader(newProgramId, fragmentShader);
+    glDeleteShader(fragmentShader);
+    
+    glGetProgramiv(newProgramId, GL_LINK_STATUS, &result);
     if (!result)
     {
-        glGetProgramInfoLog(programId, 512, nullptr, log);
+        glGetProgramInfoLog(newProgramId, 512, nullptr, log);
         print_warning(std::format("Could not link shader program: {}", log));
+        glDeleteProgram(newProgramId);
         return -1;
     }
     
-    glDetachShader(programId, vertexShader);
-    glDeleteShader(vertexShader);
-    glDetachShader(programId, fragmentShader);
-    glDeleteShader(fragmentShader);
+    programId = newProgramId;
+    
+    uniforms.clear();
     
     glCheckError();
     
@@ -152,4 +165,18 @@ void Shader::Use() const
 {
     glUseProgram(programId);
     glCheckError();
+}
+
+void Shader::ReloadShader()
+{
+    if (!std::filesystem::exists(vertPath) || !std::filesystem::exists(fragPath))
+        return;
+    
+    if (std::filesystem::last_write_time(vertPath) == vertexModified 
+        && std::filesystem::last_write_time(fragPath) == fragmentModified)
+    {
+        return;
+    }
+    
+    Initialize(vertPath, fragPath);
 }

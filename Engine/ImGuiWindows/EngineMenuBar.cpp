@@ -93,6 +93,20 @@ void EngineMenuBar::Draw()
             
             ImGui::EndMenu();
         }
+        
+        if (ImGui::BeginMenu("Assets"))
+        {
+            if (ImGui::MenuItem("Reload textures"))
+                MouseEngineContext::GetInstance()->Assets->ReloadTextures();
+            
+            if (ImGui::MenuItem("Reload meshes"))
+                MouseEngineContext::GetInstance()->Assets->ReloadMeshes();
+            
+            if (ImGui::MenuItem("Reload shaders"))
+                MouseEngineContext::GetInstance()->Assets->ReloadShaders();
+            
+            ImGui::EndMenu();
+        }
     }
     
     ImGui::EndMainMenuBar();

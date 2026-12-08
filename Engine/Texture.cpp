@@ -1,5 +1,6 @@
 ﻿#include "Texture.h"
 
+#include <filesystem>
 #include <format>
 
 #include "LogManager.h"
@@ -13,6 +14,11 @@ Texture::Texture(const std::string& imagePath)
 
 void Texture::LoadImage(const std::string& imagePath)
 {
+    if (lastModified == std::filesystem::last_write_time(imagePath))
+        return;
+    
+    MouseLogs::print_debug_line("Loading texture");
+    
     stbi_set_flip_vertically_on_load(true);
     
     auto data = stbi_load(imagePath.c_str(), &width, &height, &channels, 4);
@@ -32,6 +38,9 @@ void Texture::LoadImage(const std::string& imagePath)
     
     stbi_image_free(data);
     glBindTexture(GL_TEXTURE_2D, 0);
+    
+    this->imagePath = imagePath;
+    lastModified = std::filesystem::last_write_time(imagePath);
 }
 
 void Texture::Use()
