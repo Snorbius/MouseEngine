@@ -54,6 +54,13 @@ void Component::AttemptDrawComponentGUI(Entity entity)
     T& comp = c->GetComponent<T>(entity);
     if (ImGui::TreeNode(Component::GetComponentName<T>().c_str()))
     {
+        if (ImGui::BeginPopupContextItem(Component::GetComponentName<T>().c_str()))
+        {
+            if (ImGui::Button("Remove Component"))
+                c->RemoveComponent<T>(entity);
+            
+            ImGui::EndPopup();
+        }
         if constexpr (requires { comp.OnImGui(); })
         {
             comp.OnImGui();
@@ -67,7 +74,7 @@ void Component::AttemptDrawComponentGUI(Entity entity)
         
         ImGui::TreePop();
     }
-    if (ImGui::BeginPopupContextItem(Component::GetComponentName<T>().c_str()))
+    else if (ImGui::BeginPopupContextItem(Component::GetComponentName<T>().c_str()))
     {
         if (ImGui::Button("Remove Component"))
             c->RemoveComponent<T>(entity);
