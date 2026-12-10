@@ -46,6 +46,9 @@ void EngineMenuBar::FetchAvailableScenes()
         file.close();
     }
     
+    if (!std::filesystem::exists(SCENE_SNAPSHOTS_FOLDER))
+        return;
+    
     const std::filesystem::path snapshotDirectory(SCENE_SNAPSHOTS_FOLDER);
 
     for (auto const& entry : std::filesystem::directory_iterator(snapshotDirectory))
