@@ -20,6 +20,7 @@ class BaseRenderer;
 class AssetManager;
 class InputManager;
 class TimeManager;
+class SceneRecorder;
 
 class IKeyboardInputCallback;
 using namespace MouseLogs;
@@ -75,6 +76,7 @@ public:
     BaseRenderer* Renderer;
     ComponentManager* Components;
     EntityManager* Entities;
+    SceneRecorder* Recorder;
     
     Scene* ActiveScene = nullptr;
     

@@ -854,3 +854,5 @@ FodyWeavers.xsd
 imgui.ini
 
 Engine/Content/Scenes/Snapshots/*
+
+Engine/Recordings/*

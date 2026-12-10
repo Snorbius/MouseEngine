@@ -12,6 +12,7 @@
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
+#include "SceneRecorder.h"
 #include "ECS/ComponentManager.h"
 #include "ECS/Components/CameraComponent.h"
 #include "ECS/Components/CameraMovementComponent.h"
@@ -23,6 +24,7 @@
 #include "ImGuiWindows/EngineUI.h"
 #include "Resources/Resource.h"
 #include "Resources/Scene.h"
+#include "SceneRecorder.h"
 
 
 MouseEngineContext::MouseEngineContext()
@@ -46,6 +48,7 @@ MouseEngineContext::MouseEngineContext()
     Input = new InputManager(contextWindow);
     Assets = new AssetManager();
     Renderer = new BaseRenderer();
+    Recorder = new SceneRecorder();
     
     
     print_debug_line("Engine context created");
@@ -72,6 +75,7 @@ MouseEngineContext::~MouseEngineContext()
     delete Renderer;
     delete Components;
     delete Entities;
+    delete Recorder;
 }
 
 MouseEngineContext* MouseEngineContext::GetInstance()
@@ -264,6 +268,8 @@ void MouseEngineContext::LoadScene(const std::string& scenePath)
 void MouseEngineContext::InputCallback(GLFWwindow* window, int key, int scancode, int action, int mods)
 {
     Input->InputCallback(window, key, scancode, action, mods);
+    if (Recorder->isRecording)
+        Recorder->InputCallback(window, key, scancode, action, mods);
 }
 
 void MouseEngineContext::StaticResizeCallback(GLFWwindow* window, int width, int height)
