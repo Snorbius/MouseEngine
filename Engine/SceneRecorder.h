@@ -4,24 +4,9 @@
 
 #include "ECS/Components/Systems/BaseSystem.h"
 #include "InputManager.h"
+#include "RecordedFrame.h"
 
 #define RECORDINGS_DIRECTORY "Engine/Recordings"
-
-struct RecordedFrame
-{
-    float deltaTime;
-    std::vector<std::pair<int, int>> inputs;
-    
-    std::string toString()
-    {
-        std::string result;
-        result += std::to_string(deltaTime);
-        for (std::pair<int, int>& input : inputs)
-            result += std::format(" {} {}", input.first, input.second);
-    
-        return result;
-    }
-};
 
 class SceneRecorder: public BaseSystem
 {
@@ -41,4 +26,7 @@ public:
     void StartRecording();
     void StopRecording();
     void InputCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
+
+    static std::vector<std::string> FetchAvailableRecordings(bool forceRefresh = false);
+    static std::vector<RecordedFrame> FetchRecording(const std::string& path);
 };

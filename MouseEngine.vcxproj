@@ -170,6 +170,7 @@
     <ClCompile Include="Engine\MeshBuilder.cpp" />
     <ClCompile Include="Engine\MeshLoader.cpp" />
     <ClCompile Include="Engine\MouseEngineContext.cpp" />
+    <ClCompile Include="Engine\RecordedFrame.cpp" />
     <ClCompile Include="Engine\Renderable.cpp" />
     <ClCompile Include="Engine\Resources\Material.cpp" />
     <ClCompile Include="Engine\Resources\Resource.cpp" />
@@ -217,6 +218,7 @@
     <ClInclude Include="Engine\MeshBuilder.h" />
     <ClInclude Include="Engine\MeshLoader.h" />
     <ClInclude Include="Engine\MouseEngineContext.h" />
+    <ClInclude Include="Engine\RecordedFrame.h" />
     <ClInclude Include="Engine\Renderable.h" />
     <ClInclude Include="Engine\Resources\Material.h" />
     <ClInclude Include="Engine\Resources\Resource.h" />

@@ -6,6 +6,7 @@
 #include "EngineUI.h"
 #include "imgui.h"
 #include "../MouseEngineContext.h"
+#include "../SceneRecorder.h"
 #include "../Resources/Scene.h"
 #include "misc/cpp/imgui_stdlib.h"
 
@@ -173,6 +174,32 @@ void EngineMenuBar::Draw()
             
             if (ImGui::MenuItem("Reload shaders"))
                 MouseEngineContext::GetInstance()->Assets->ReloadShaders();
+            
+            ImGui::EndMenu();
+        }
+        
+        if (ImGui::BeginMenu("Recording"))
+        {
+            if (ImGui::BeginMenu("Replay Recording"))
+            {
+                std::vector<std::string> recordings = SceneRecorder::FetchAvailableRecordings();
+                
+                if (recordings.empty())
+                {
+                    ImGui::MenuItem("No available recordings :(");
+                }
+                else
+                {
+                    for (const std::string& recording : recordings)
+                    {
+                        std::string label = recording.substr(recording.find_last_of('/') + 1);
+                        if (ImGui::MenuItem(label.c_str()))
+                            MouseEngineContext::GetInstance()->StartRecordedPlayback(recording);
+                    }
+                }
+                
+                ImGui::EndMenu();
+            }
             
             ImGui::EndMenu();
         }

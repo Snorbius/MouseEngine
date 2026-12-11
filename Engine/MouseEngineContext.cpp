@@ -50,6 +50,7 @@ MouseEngineContext::MouseEngineContext()
     Renderer = new BaseRenderer();
     Recorder = new SceneRecorder();
     
+    std::vector<RecordedFrame> frames = SceneRecorder::FetchRecording("Engine/Recordings/Recording_2026_12_10_13_58_46.9199010.rec");
     
     print_debug_line("Engine context created");
     
@@ -167,13 +168,31 @@ void MouseEngineContext::InitialiseImGui()
 
 void MouseEngineContext::HandleProcess()
 {
-    Time->Update();
-    float deltaTime = Time->GetWorldDeltaTimef();
+    float deltaTime;
+    bool isPlayingBack = !currentPlayback.empty();
+    RecordedFrame currentFrame;
+    if (!isPlayingBack)
+    {
+        Time->Update();
+        deltaTime = Time->GetWorldDeltaTimef();
+    }
+    else
+    {
+        currentFrame = currentPlayback.back();
+        currentPlayback.pop_back();
+        deltaTime = currentFrame.deltaTime;
+        Time->Update(deltaTime);
+    }
+    
     Input->Update(deltaTime);
     Assets->Update();
 
     for (BaseSystem*& system : processSystems)
         system->Process(deltaTime);
+    
+    if (isPlayingBack)
+        for (std::pair<int, int>& input : currentFrame.inputs)
+            Input->InputCallback(contextWindow, input.first, 0, input.second, 0);
 }
 
 void MouseEngineContext::RenderImGui(EngineUI* engineUI)
@@ -265,8 +284,16 @@ void MouseEngineContext::LoadScene(const std::string& scenePath)
     ActiveScene = newScene;
 }
 
+void MouseEngineContext::StartRecordedPlayback(std::string path)
+{
+    currentPlayback = SceneRecorder::FetchRecording(path);
+}
+
 void MouseEngineContext::InputCallback(GLFWwindow* window, int key, int scancode, int action, int mods)
 {
+    if (!currentPlayback.empty())
+        return;
+    
     Input->InputCallback(window, key, scancode, action, mods);
     if (Recorder->isRecording)
         Recorder->InputCallback(window, key, scancode, action, mods);

@@ -20,6 +20,73 @@ void SceneRecorder::InputCallback(GLFWwindow* window, int key, int scancode, int
     lastInputs.emplace_back(key, action);
 }
 
+std::vector<std::string> SceneRecorder::FetchAvailableRecordings(bool forceRefresh)
+{
+    static std::vector<std::string> result;
+    
+    if (!forceRefresh && !result.empty())
+        return result;
+    
+    if (!std::filesystem::exists(RECORDINGS_DIRECTORY))
+        return result;
+    
+    result.clear();
+    
+    const std::filesystem::path sceneDirectory(RECORDINGS_DIRECTORY);
+
+    for (auto const& entry : std::filesystem::directory_iterator(sceneDirectory))
+    {
+        std::string path = entry.path().string();
+        std::ranges::replace(path, '\\', '/');
+        result.push_back(path);
+    }
+
+    return result;
+}
+
+std::vector<RecordedFrame> SceneRecorder::FetchRecording(const std::string& path)
+{
+    if (!std::filesystem::exists(path))
+        return {};
+    
+    std::fstream file(path);
+            
+    if (!file.is_open())
+    {
+        print_warning(std::format("Could not open file located at: {}", path));
+        return {};
+    }
+    
+    std::vector<RecordedFrame> result;
+        
+    std::string line;
+    while (std::getline(file, line))
+    {
+        float deltaTime = 0.0f;
+        
+        int key, action;
+        
+        std::stringstream s(line);
+        
+        s >> deltaTime;
+        
+        std::vector<std::pair<int, int>> input;
+        do
+        {
+            key = -1;
+            action = -1;
+            s >> key >> action;
+            if (key != -1 && action != -1)
+                input.emplace_back(key, action);
+        }
+        while (key != -1 && action != -1);
+        
+        result.emplace(result.begin(), deltaTime, input);
+    }
+    
+    return result;
+}
+
 void SceneRecorder::Process(float deltaTime)
 {
     if (!isRecording)
@@ -71,6 +138,7 @@ void SceneRecorder::StopRecording()
         file << frame.toString() + "\n";
     
     file.close();
+    FetchAvailableRecordings(true);
     
     frames.clear();
 }

@@ -11,7 +11,7 @@ private:
     float timeScale = 1.0f;
     double time;
     
-    void Update();
+    void Update(float deltaTimeOverride = 0.0f);
     
     friend class MouseEngineContext;
     

@@ -7,7 +7,9 @@
 #include <glm/vec2.hpp>
 
 #include "LogManager.h"
+#include "SceneRecorder.h"
 #include "ImGuiWindows/EngineUI.h"
+#include "RecordedFrame.h"
 
 class BaseSystem;
 class EntityManager;
@@ -48,6 +50,8 @@ private:
     bool wireframe = false;
     
     std::vector<BaseSystem*> processSystems;
+    
+    std::vector<RecordedFrame> currentPlayback;
     
     bool InitialiseGLFW();
     bool InitialiseGLAD();
@@ -100,4 +104,6 @@ public:
      * @param scenePath The path to the scene.
      */
     void LoadScene(const std::string& scenePath);
+    
+    void StartRecordedPlayback(std::string path);
 };

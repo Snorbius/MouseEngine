@@ -2,10 +2,10 @@
 
 #include <GLFW/glfw3.h>
 
-void TimeManager::Update()
+void TimeManager::Update(float deltaTimeOverride)
 {
     double current = glfwGetTime();
-    deltaTime = current - lastTime;
+    deltaTime = deltaTimeOverride == 0.0f ? current - lastTime : deltaTimeOverride;
     lastTime = current;
     
     time += deltaTime;
