@@ -28,17 +28,17 @@ glm::mat4 CameraComponent::GetProjection() const
     float right = orthosize * aspectRatio;
     float bottom = -orthosize;
     float top = orthosize;
-    float near = nearPlane;
-    float far = farPlane;
+    float n = nearPlane;
+    float f = farPlane;
     
     
     float sx = 2.0f / (right - left);   // Converts the X axis to a range of 2
     float sy = 2.0f / (top - bottom);   // Converts the Y axis to a range of 2
-    float sz = 2.0f / (far - near);     // Converts the Z axis to a range of 2
+    float sz = 2.0f / (f - n);     // Converts the Z axis to a range of 2
     
     float tx = - (right + left) / (right - left);    // Offsets the X axis to be between -1 and 1
     float ty = - (top + bottom) / (top - bottom);    // Offsets the Y axis to be between -1 and 1
-    float tz = - (far + near)   / (far - near);      // Offsets the Z axis to be between -1 and 1
+    float tz = - (f + n)   / (f - n);      // Offsets the Z axis to be between -1 and 1
     
     // Transposed to match opengls ordering
     return glm::transpose(glm::mat4(

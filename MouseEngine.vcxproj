@@ -177,6 +177,8 @@
     <ClCompile Include="Engine\Resources\Scene.cpp" />
     <ClCompile Include="Engine\SceneRecorder.cpp" />
     <ClCompile Include="Engine\Shader.cpp" />
+    <ClCompile Include="Engine\Temporary\HotReload.cpp" />
+    <ClCompile Include="Engine\Temporary\HotReloadContainer.cpp" />
     <ClCompile Include="Engine\Texture.cpp" />
     <ClCompile Include="Engine\TimeManager.cpp" />
     <ClCompile Include="glad\glad.c" />
@@ -225,6 +227,7 @@
     <ClInclude Include="Engine\Resources\Scene.h" />
     <ClInclude Include="Engine\SceneRecorder.h" />
     <ClInclude Include="Engine\Shader.h" />
+    <ClInclude Include="Engine\Temporary\HotReloadContainer.h" />
     <ClInclude Include="Engine\Texture.h" />
     <ClInclude Include="Engine\TimeManager.h" />
     <ClInclude Include="stbi\stbi_image.h" />
@@ -263,7 +266,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Engine\Content\Scenes\Snapshots\" />
-    <Folder Include="Engine\Temporary\" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

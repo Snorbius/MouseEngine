@@ -10,6 +10,7 @@
 #include "SceneRecorder.h"
 #include "ImGuiWindows/EngineUI.h"
 #include "RecordedFrame.h"
+#include "Temporary/HotReloadContainer.h"
 
 class BaseSystem;
 class EntityManager;
@@ -46,6 +47,8 @@ public:
     int numPlayers = 1;
     
 private:
+    HotReloadContainer hrc;
+    
     GLFWwindow* contextWindow = nullptr;
     bool wireframe = false;
     
