@@ -23,6 +23,7 @@ private:
     bool onlySceneEntities = true;
     
     void DrawHierarchy();
+    void DrawInspector();
     
 public:
     bool showMaterialWindow = false;

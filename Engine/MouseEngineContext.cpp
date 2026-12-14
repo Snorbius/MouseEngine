@@ -171,11 +171,9 @@ void MouseEngineContext::InitialiseImGui()
 
 void MouseEngineContext::HandleProcess()
 {
-    hrc.ReloadDll();
-    
-    float number = 50.0f;
-    
-    print_debug_line(std::format("Number before: {}\nNumber after: {}", number, hrc.func(number)));
+    // hrc.ReloadDll();
+    // float number = 50.0f;
+    // print_debug_line(std::format("Number before: {}\nNumber after: {}", number, hrc.func(number)));
     
     float deltaTime;
     bool isPlayingBack = !currentPlayback.empty();
